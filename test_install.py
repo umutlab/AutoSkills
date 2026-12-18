@@ -188,3 +188,9 @@ class Tests(unittest.TestCase):
         (self.root/'CLAUDE.md').touch()
         with patch.dict(os.environ,{},clear=True), self.assertRaises(ValueError):
             a.detect(self.root)
+
+    def test_mixed_line_endings(self):
+        for original in (b'keep\r', b'a\nb\r', b'a\r\nb\r'):
+            installed = a.rules(original,False)
+            self.assertEqual(a.rules(installed,False),installed)
+            self.assertEqual(a.rules(installed,True),original)

@@ -64,6 +64,9 @@ def rules(old, remove):
         middle, end, right = rest.partition(END)
         if not end:
             raise ValueError('Reversed markers')
+        # A trailing CR in user text can form a new CRLF with our separator.
+        # Keep the block's own line endings stable across repeated installs.
+        nl = b'\r\n' if middle.startswith(b'\r\n') else b'\n'
         block = START + middle + END
         if digest(block).decode() == LEGACY:
             mode = b'append' if left else b'empty'
