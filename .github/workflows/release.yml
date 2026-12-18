@@ -28,5 +28,6 @@ jobs:
         run: test "$TAG" = "v$(python -B install.py --version)"
       - run: python -B -m unittest -b
       - run: python -B install.py --zip autoskills.zip
-      - name: Attach the ZIP to the release
-        run: gh release upload "$TAG" autoskills.zip --clobber --repo "$GITHUB_REPOSITORY"
+      - run: python -B install.py --zip autoskills-flat.zip --flat
+      - name: Attach the ZIPs to the release
+        run: gh release upload "$TAG" autoskills.zip autoskills-flat.zip --clobber --repo "$GITHUB_REPOSITORY"

@@ -27,3 +27,7 @@ A hook and project instructions are reminders for one routing pass. Never start 
 Delegate only through permitted native tools. Honor user opt-outs, budgets and any requirement for explicit delegation permission. If unavailable or unauthorized, perform the same checks locally. Never delegate from an already delegated task or forward the routing instruction recursively.
 
 Give each worker a bounded objective, necessary context, exclusive write scope or read-only role, acceptance checks and a stop condition. Keep dependent work with the coordinator. Do not share credentials or expand permissions. Reuse results, resolve conflicting findings against evidence, inspect the combined diff and run integration checks. Report actual delegation and unresolved gaps briefly.
+
+## Event reminders
+
+Only when the user asks for automatic AutoSkills reminders, read `references/hooks.md` beside this file and follow it. Show the target file and change, and ask before writing. Hooks run commands, so the host may require the user to trust them. Never add hooks merely because this skill ran. If the reference is missing, use the installer's `--hooks` option or report the gap.

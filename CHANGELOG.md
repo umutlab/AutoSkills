@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.0 · 2026-12-18
+
+- Event hooks no longer need Python at run time. macOS and Linux print the reminder with `printf`; Windows uses built-in Windows PowerShell with a base64 payload, so the command works whether the host runs it in cmd, PowerShell or Git Bash. `--hooks --update` replaces 0.3 and 0.4 Python handlers and removal still recognizes them.
+- Add `--flat` for `--zip` to put `SKILL.md` at the ZIP root, as skill marketplaces such as Agensi expect. Releases attach `autoskills-flat.zip` next to `autoskills.zip`.
+- Ship `references/hooks.md` and `LICENSE` inside both ZIPs. The skill tells the agent to use the reference only when the user asks for reminders, and to ask before writing.
+- Remove a partially written ZIP when packaging fails.
+
 ## 0.4.0 · 2026-12-18
 
 - Add `--status`, a read-only report of every managed skill, rule and hook path as absent, not installed, current, outdated or error. `--global --status` checks personal skill folders.

@@ -27,7 +27,11 @@ For Claude web or desktop, upload the skill folder. No terminal is required.
 3. With code execution enabled, open [Plugins](https://claude.ai/plugins) → **Add** → **Upload plugin** and select the ZIP. If your sidebar shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill**.
 4. Confirm the skill is enabled under **Your plugins** or **Skills**. Start a new chat and ask Claude to use AutoSkills on a small task.
 
-This installs the standalone skill. Claude chooses when to use it. The upload adds no project rules or hooks. [Claude setup guide](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+This installs the standalone skill. Claude chooses when to use it. The upload adds no project rules or hooks.
+
+### Skill marketplaces
+
+Marketplaces such as Agensi expect `SKILL.md` at the ZIP root. Download [autoskills-flat.zip](https://github.com/umutlab/AutoSkills/releases/latest/download/autoskills-flat.zip) or build it with `python3 install.py --zip autoskills-flat.zip --flat`. Both ZIPs include `references/hooks.md`, so an agent that installed the skill this way can add the Python-free event reminders when the user asks, after showing the change and getting approval. [Claude setup guide](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
 
 ### Prepare the coding tools
 
@@ -86,7 +90,7 @@ For Cursor use `--target cursor`. For both project layouts use `--target all`. S
 
 Version 0.3.0 adds optional project hooks. To include them in an agent installation, add **“Enable project hooks for my host and verify them with --hooks.”** A user may need to approve execution. [Setup and removal](INSTALL.md#optional-event-hooks-030)
 
-Codex and Claude Code receive a reminder on prompt submission. Cursor and Antigravity receive one at session start. Project rules apply on each request. Hooks return fixed context and never launch processes beyond the Python handler or delegate by themselves.
+Codex and Claude Code receive a reminder on prompt submission. Cursor and Antigravity receive one at session start. Project rules apply on each request. Hooks return fixed context and never delegate by themselves. Since 0.5.0 they need no Python at run time: macOS and Linux use `printf`, Windows uses the built-in Windows PowerShell, so the same command works whether the host runs cmd, PowerShell or Git Bash. Updating an older installation replaces its Python hooks.
 
 | Work | Suggested delegation when permitted |
 | --- | --- |
@@ -107,6 +111,7 @@ python3 install.py "../my-project" --target codex --uninstall
 python3 install.py "../my-project" --status
 python3 install.py --global --target claude --preview
 python3 install.py --zip autoskills.zip
+python3 install.py --zip autoskills-flat.zip --flat
 python3 install.py --version
 ```
 

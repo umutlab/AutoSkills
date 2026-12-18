@@ -77,13 +77,40 @@ class Package(unittest.TestCase):
         self.dir = Path(d.name)
 
     def test_zip_layout(self):
-        out = self.dir/'autoskills.zip'
-        a.package(out)
-        with zipfile.ZipFile(out) as z:
-            self.assertEqual(z.namelist(), ['autoskills/SKILL.md'])
-            data = z.read('autoskills/SKILL.md')
-        self.assertEqual(data, a.skill_data())
-        self.assertNotIn(a.STAMP, data)
+        for flat, prefix in ((False, 'autoskills/'), (True, '')):
+            out = self.dir/f'{flat}.zip'
+            a.package(out, flat)
+            with zipfile.ZipFile(out) as z:
+                self.assertEqual(sorted(z.namelist()), sorted(
+                    prefix + name for name in ('SKILL.md', 'references/hooks.md', 'LICENSE')))
+                data = z.read(prefix + 'SKILL.md')
+            self.assertEqual(data, a.skill_data())
+            self.assertNotIn(a.STAMP, data)
+
+    def test_flat_requires_zip(self):
+        r = subprocess.run([sys.executable, str(a.__file__), '--flat'], cwd=self.dir,
+                           capture_output=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(list(self.dir.iterdir()), [])
+
+    def test_hooks_reference_in_sync(self):
+        committed = a.SOURCE.parent/'references/hooks.md'
+        self.assertEqual(a.lf(committed.read_bytes()).decode(), a.hooks_reference(),
+                         'Regenerate skills/autoskills/references/hooks.md from install.py')
+
+    def test_manual_hooks_match_installer(self):
+        import json
+        for host, name in a.HOOK_FILES.items():
+            with self.subTest(host=host), TemporaryDirectory() as d:
+                root = Path(d)
+                a.install(root, host)
+                path = root/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                cfg = a.hook_settings_for(host, a.default_launcher())
+                path.write_text(json.dumps(cfg))
+                self.assertEqual(a.install(root, host, hooks=True, verify=True), 0)
+                a.install(root, host, remove=True)
+                self.assertFalse(path.exists() and a.HOOK_ID in path.read_text())
 
     def test_zip_reproducible(self):
         first, second = self.dir/'one.zip', self.dir/'two.zip'

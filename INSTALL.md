@@ -34,6 +34,9 @@ To remove, append `--uninstall` to preview and apply. The alias `--remove` also 
 
 ## Optional event hooks (0.3.0+)
 
+Without a source checkout, for example after a ZIP or marketplace install, `references/hooks.md` in the skill folder lists the exact handler for each host and operating system. Show the user the change and ask before writing it.
+
+
 Use hooks when the user requests automatic event reminders or a hook-enabled install. Project rules still work without hooks. From a reviewed checkout, use the same named target for all steps.
 
 ```sh
@@ -51,7 +54,7 @@ Replace codex with claude, cursor or antigravity. Use all only to configure ever
 | Cursor | .cursor/hooks.json | sessionStart |
 | Antigravity | .agents/hooks.json | SessionStart |
 
-The command prints a fixed JSON reminder with isolated Python. It never reads, stores or sends the prompt. The host must find python3 on Unix or python on Windows in its PATH. Re-run installation after switching operating systems. Review shared configuration before committing. The installer merges strict JSON, may reformat it, and refuses duplicate keys, unsupported layouts and recognizable edited handlers. Back up local settings before upgrading.
+The command prints a fixed JSON reminder without Python: `printf` on macOS and Linux, Windows PowerShell on Windows. The Windows command runs the same from cmd, PowerShell or Git Bash. It never reads, stores or sends the prompt. Re-run installation after switching operating systems. Updating a 0.3 or 0.4 installation with `--hooks --update` replaces its Python handlers, and removal still recognizes them. Review shared configuration before committing. The installer merges strict JSON, may reformat it, and refuses duplicate keys, unsupported layouts and recognizable edited handlers. Back up local settings before upgrading.
 
 Open a fresh trusted workspace. In Codex, use /hooks to review the command and decide whether to trust it. Other clients may also require a reload or approval. Do not bypass trust. Verification checks file contents only. Inspect the host's hook log for actual invocation. If a host blocks the hook, project instructions remain available.
 
