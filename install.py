@@ -1,13 +1,15 @@
 """Install AutoSkills from a local checkout. No network or third-party packages."""
 import argparse
 import hashlib
+import json
+from functools import partial
 import os
 from pathlib import Path
 import stat
 import sys
 import tempfile
 
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 SOURCE = Path(__file__).resolve().parent / 'skills/autoskills/SKILL.md'
 START = b'<!-- autoskills:start -->'
 END = b'<!-- autoskills:end -->'
@@ -19,6 +21,97 @@ For each user request, consult the enabled autoskills skill once before
 substantive work. Match requirements to available skills, apply relevant
 workflows and verify results. If autoskills is unavailable, follow this
 routine directly. Skip unrelated skills and never recurse into this rule."""
+
+
+HOOK_FILES = {
+    'codex': '.codex/hooks.json',
+    'claude': '.claude/settings.json',
+    'cursor': '.cursor/hooks.json',
+    'antigravity': '.agents/hooks.json',
+}
+REMINDER = (
+    'AutoSkills: On each request consult autoskills once and use relevant skills. '
+    'Work solo on simple or dependent tasks. For complex independent work, '
+    'delegate only when allowed by the host and user. Check the combined result.'
+)
+HOOK_ID = 'autoskills_hook_v1'
+
+
+def hook_entry(host, created, launcher):
+    # Use only constant ASCII literals. No prompt, filename or project code is evaluated.
+    event = 'UserPromptSubmit'
+    payload = {'hookSpecificOutput': {'hookEventName': event, 'additionalContext': REMINDER}}
+    if host == 'cursor':
+        event = 'sessionStart'
+        payload = {'additional_context': REMINDER}
+    elif host == 'antigravity':
+        event = 'SessionStart'
+        payload = {'injectSteps': [{'systemMessage': {'systemMessage': REMINDER}}]}
+    mode = 'new' if created else 'merged'
+    code = f'import json; print(json.dumps({payload!r})) # {HOOK_ID}_{mode}'
+    command = f'{launcher} -I -S -c "{code}"'
+    if host == 'cursor':
+        return event, {'command': command}
+    handler = {'type': 'command', 'command': command}
+    return event, handler if host == 'antigravity' else {'hooks': [handler]}
+
+
+def unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError('Duplicate JSON keys')
+    return obj
+
+
+def hook_settings(host, old, remove):
+    if remove and (old is None or HOOK_ID.encode() not in old):
+        return old
+    cfg = {} if old is None else json.loads(old.decode('utf-8-sig'), object_pairs_hook=unique_object)
+    if not isinstance(cfg, dict):
+        raise ValueError('Expected a JSON object')
+    if host == 'cursor' and cfg.setdefault('version', 1) != 1:
+        raise ValueError('Unsupported Cursor hook version')
+    group = 'autoskills' if host == 'antigravity' else 'hooks'
+    if host == 'antigravity' and group in cfg and HOOK_ID not in str(cfg[group]):
+        raise ValueError('Another Antigravity hook already uses the autoskills name')
+    section = cfg.setdefault(group, {})
+    if not isinstance(section, dict):
+        raise ValueError('Invalid hook configuration')
+    launcher = 'python' if os.name == 'nt' else 'python3'
+    event, entry = hook_entry(host, old is None, launcher)
+    handlers = section.setdefault(event, [])
+    if not isinstance(handlers, list):
+        raise ValueError('Expected an array of hook handlers')
+    owned = [h for h in handlers if HOOK_ID in str(h)]
+    if len(owned) != str(cfg).count(HOOK_ID) or len(owned) > 1:
+        raise ValueError('Ambiguous AutoSkills hook')
+    if owned:
+        match = [(new, exe) for new in (False, True) for exe in ('python', 'python3')
+                 if owned[0] == hook_entry(host, new, exe)[1]]
+        if not match:
+            raise ValueError('Modified AutoSkills hook')
+        created, exe = match[0]
+        if not remove:
+            if section.get('enabled') is False or cfg.get('disableAllHooks') is True:
+                raise ValueError('Hooks disabled in project settings')
+            if exe == launcher:
+                return old
+            handlers[handlers.index(owned[0])] = hook_entry(host, created, launcher)[1]
+        else:
+            handlers.remove(owned[0])
+            if not handlers:
+                del section[event]
+            if not section:
+                del cfg[group]
+            if created and (not cfg or host == 'cursor' and cfg == {'version': 1}):
+                return None
+    elif not remove:
+        if cfg.get('disableAllHooks') is True:
+            raise ValueError('Hooks disabled in project settings')
+        handlers.append(entry)
+    else:
+        return old
+    return (json.dumps(cfg, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
 
 
 def lf(data):
@@ -186,7 +279,7 @@ def apply(root, changes):
 
 
 def install(root, target='auto', remove=False, preview=False, verify=False,
-            update=False, personal=False):
+            update=False, personal=False, hooks=False):
     root = Path(root).resolve(strict=True)
     if not root.is_dir():
         raise ValueError('Expected a project directory')
@@ -204,6 +297,12 @@ def install(root, target='auto', remove=False, preview=False, verify=False,
         paths[root/'.claude/skills/autoskills/SKILL.md'] = skill
         if not personal:
             paths[root/'CLAUDE.md'] = rules
+    if hooks and (personal or target == 'shared'):
+        raise ValueError('Hooks require a named project target or all')
+    if not personal and (hooks or remove):
+        for host, filename in HOOK_FILES.items():
+            if target in ('all', host) or (remove and target != 'claude' and host != 'claude'):
+                paths[root/filename] = partial(hook_settings, host)
     changes = []
     found = False
     for path, transform in paths.items():
@@ -238,6 +337,7 @@ if __name__ == '__main__':
     t.add_argument('--target',choices=HOSTS,default='auto')
     t.add_argument('--auto',action='store_const',const='auto',dest='target')
     p.add_argument('--global',action='store_true',dest='personal')
+    p.add_argument('--hooks', action='store_true', help='Include project event hooks for the selected host')
     p.add_argument('--preview',action='store_true')
     m = p.add_mutually_exclusive_group()
     m.add_argument('--verify',action='store_true')

@@ -30,3 +30,28 @@ To remove, append `--uninstall` to preview and apply. The alias `--remove` also 
 - Linked paths, ambiguous markers and read-only targets can prevent installation. The installer uses UTF-8, per-file replacement and best-effort rollback on handled write errors. Keep your own backup for interruptions or concurrent edits.
 - Check AGENTS.override.md, nested instructions, disabled skills, host context limits and project trust settings. For Claude Code check whether CLAUDE.md already imports AGENTS.md. The routing procedure should run once even if loaded twice.
 - If Python, workspace write access or source access is unavailable, report the missing prerequisite. Never claim success without completing verification.
+
+## Optional event hooks (0.3.0+)
+
+Use hooks when the user requests automatic event reminders or a hook-enabled install. Project rules still work without hooks. From a reviewed checkout, use the same named target for all steps.
+
+```sh
+python3 install.py "/absolute/project" --target codex --hooks --preview
+python3 install.py "/absolute/project" --target codex --hooks
+python3 install.py "/absolute/project" --target codex --hooks --verify
+```
+
+Replace codex with claude, cursor or antigravity. Use all only to configure every host. Global and shared installs cannot add hooks. Run the same commands on an existing project to upgrade, including --hooks on future updates and verifications.
+
+| Host | Project configuration | Reminder |
+| --- | --- | --- |
+| Codex | .codex/hooks.json | UserPromptSubmit |
+| Claude Code | .claude/settings.json | UserPromptSubmit |
+| Cursor | .cursor/hooks.json | sessionStart |
+| Antigravity | .agents/hooks.json | SessionStart |
+
+The command prints a fixed JSON reminder with isolated Python. It never reads, stores or sends the prompt. The host must find python3 on Unix or python on Windows in its PATH. Re-run installation after switching operating systems. Review shared configuration before committing. The installer merges strict JSON, may reformat it, and refuses duplicate keys, unsupported layouts and recognizable edited handlers. Back up local settings before upgrading.
+
+Open a fresh trusted workspace. In Codex, use /hooks to review the command and decide whether to trust it. Other clients may also require a reload or approval. Do not bypass trust. Verification checks file contents only. Inspect the host's hook log for actual invocation. If a host blocks the hook, project instructions remain available.
+
+Uninstall also removes recognized event handlers. Codex, Cursor and Antigravity share one skill and rule, so removing any of these removes all three managed hooks in that project. To switch back to rules only, uninstall then reinstall without --hooks. Other settings and unrelated handlers remain. Empty directories may remain.

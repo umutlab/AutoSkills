@@ -32,6 +32,14 @@ def probe(root, home, expected):
             rpc("initialize", dict(clientInfo=client), 1)
             rpc("initialized", {})
             result = rpc("skills/list", dict(cwds=[str(root)], forceReload=True), 2)
+            hooks = rpc("hooks/list", dict(cwds=[str(root)]), 3)["data"][0]
+            prompts = [item for item in hooks["hooks"]
+                       if item["eventName"] == "userPromptSubmit"
+                       and "autoskills_hook_v1" in item.get("command", "")]
+            if hooks.get("errors") or len(prompts) != int(expected):
+                raise RuntimeError("Unexpected prompt hook discovery result")
+            print("Project prompt hooks:", len(prompts),
+                  [item.get("trustStatus") for item in prompts], flush=True)
             data = result["data"][0]
             matches = [x for x in data["skills"] if x["name"] == "autoskills" and x["enabled"]]
             if data.get("errors") or len(matches) != int(expected):
@@ -50,9 +58,11 @@ if __name__ == "__main__":
         root = Path(temp) / "sample"
         home = Path(temp) / "home"
         home.mkdir()
+        # Only the disposable project is trusted in this isolated home. Never approve hooks.
+        (home / "config.toml").write_text(f'[projects.{json.dumps(str(root))}]\ntrust_level = "trusted"\n')
         subprocess.run(["git", "init", "-q", root], check=True)
         script = Path(__file__).resolve().parents[1] / "install.py"
-        cmd = [sys.executable, script, root, "--target", "codex"]
+        cmd = [sys.executable, script, root, "--target", "codex", "--hooks"]
         probe(root, home, False)
         subprocess.run(cmd, check=True)
         probe(root, home, True)

@@ -15,3 +15,15 @@ Run once per request. A project rule and a skill invocation count as the same en
 6. Verify results against the request. Report meaningful evidence and outstanding limitations. Never claim a skill ran based on its presence alone.
 
 When asked for a routing trace, list requirements, skills actually used, observable outcomes and skipped checks. Avoid private reasoning.
+
+## Decide whether to delegate
+
+A hook and project instructions are reminders for one routing pass. Never start agents merely because a hook fired. Assess scope, dependencies, risk and the cost of coordination after inspecting the task. Do not use prompt length as a proxy.
+
+- **Small or sequential** — answer directly or work solo. Examples include one typo, a focused diagnosis and a change that must precede every other step.
+- **Moderate** — normally work solo. For a tricky change with a genuinely independent review or reproduction, use at most one specialist if the extra check is worth the cost.
+- **Large or difficult** — when parallel work will help, split into independent deliverables. Start with two workers and use at most three concurrently, within the host and user limits. For a tightly coupled change keep edits with one owner and parallelize only independent checks.
+
+Delegate only through permitted native tools. Honor user opt-outs, budgets and any requirement for explicit delegation permission. If unavailable or unauthorized, perform the same checks locally. Never delegate from an already delegated task or forward the routing instruction recursively.
+
+Give each worker a bounded objective, necessary context, exclusive write scope or read-only role, acceptance checks and a stop condition. Keep dependent work with the coordinator. Do not share credentials or expand permissions. Reuse results, resolve conflicting findings against evidence, inspect the combined diff and run integration checks. Report actual delegation and unresolved gaps briefly.
