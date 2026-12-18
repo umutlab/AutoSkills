@@ -1,42 +1,61 @@
 # AutoSkills
 
-**Just ask. Skills activate automatically.**
+Give your agent a task without naming every skill. AutoSkills helps it match the work to the skills it can actually use, follow prerequisites and check the result.
 
-AutoSkills gives coding agents a project-level routine for selecting and applying relevant skills. Ask for a landing page with keyboard navigation and metadata. With suitable skills enabled, the agent should combine frontend, accessibility and SEO work, then verify the result. It should leave deployment alone.
+For example, ask for a responsive product page with keyboard navigation and search metadata. With the right skills available, the agent should combine frontend, accessibility and SEO checks and leave deployment alone.
 
-## Quick start
+## Install with your agent
 
-Extract the archive. From the AutoSkills directory, run these commands with Python 3.9+ (on Windows, use py instead of python3 if needed). Replace the example path with an existing project root.
+Open the project you want to configure and paste this request.
+
+> Install AutoSkills from https://github.com/umutlab/AutoSkills in this project. Follow INSTALL.md for your host, preserve my instructions and verify the result.
+
+> https://github.com/umutlab/AutoSkills deposundaki INSTALL.md dosyasını takip ederek AutoSkills'i bu projeye kur. Mevcut talimatlarımı koru ve kurulumu doğrula.
+
+**Agents handling an installation request:** read [INSTALL.md](INSTALL.md) first. The source checkout and destination project are separate directories.
+
+## Manual setup
+
+Use Python 3.9+ and Git. On Windows, replace `python3` with `py -3`. From a directory alongside your project, replace `../my-project` with its actual path and choose a target.
 
 ```sh
-python3 install.py "../my-project" --preview
-python3 install.py "../my-project"
+git clone https://github.com/umutlab/AutoSkills.git
+cd AutoSkills
+python3 install.py "../my-project" --target codex --preview
+python3 install.py "../my-project" --target codex
+python3 install.py "../my-project" --target codex --verify
 ```
 
-Review the diff and start a fresh agent session in that project. No Python process stays running. The installer copies the routing instructions into these project files.
-
-| Target flag | Hosts | Files |
+| Target | Project skill | Project instructions |
 | --- | --- | --- |
-| --target shared | Codex, Cursor, Antigravity | AGENTS.md |
-| --target claude | Claude Code | CLAUDE.md |
-| --target all (default) | All four | Both |
+| codex, cursor, antigravity or shared | .agents/skills/autoskills/SKILL.md | AGENTS.md |
+| claude | .claude/skills/autoskills/SKILL.md | CLAUDE.md |
+| all | Both paths | Both files |
 
-Choose shared only if Claude already imports AGENTS.md. Check for overrides, disabled project rules or context limits when the agent misses the instructions. Host behavior varies by version. The agent still needs access to the specialist skills and their tools. AutoSkills cannot force invocation or grant permissions.
+Start a fresh agent session in the target project. Ask for a small change and check which workflows were used. Verification checks the installed files. The host controls discovery, invocation and permissions. AutoSkills does not download other skills.
 
-Re-run after upgrades to refresh the marked block. Keep custom rules outside the markers. To remove the block, run `python3 install.py "../my-project" --remove`. Empty files may remain. Use UTF-8 files. The installer refuses symlinks and ambiguous markers.
+## Other commands
 
-## Standalone skill
+Use the same target and path throughout. Without a path the destination is the current working directory. Auto-detection is best effort. Prefer explicit targets in scripts.
 
-For hosts supporting Agent Skills, copy skills/autoskills into a supported skills directory instead of installing the project rules. In this mode the host decides whether to load AutoSkills. Prefer project instructions for routine routing.
+```sh
+python3 install.py "../my-project" --auto --preview
+python3 install.py "../my-project" --target codex --update
+python3 install.py "../my-project" --target codex --uninstall
+python3 install.py --global --target claude --preview
+python3 install.py --version
+```
 
-## Verify
+Use a fresh source checkout for updates. Global mode installs a personal skill only. Project mode also adds a routing rule for each request. See [installation and recovery](INSTALL.md) for differences and migration.
 
-Run `python3 -B -m unittest -v` for installer checks. See [manual evaluations](EVALS.md) for agent behavior. The four hosts are integration targets pending live validation.
+## Validation
 
-[Codex](https://developers.openai.com/codex/guides/agents-md/) · [Claude Code](https://code.claude.com/docs/en/memory) · [Cursor](https://cursor.com/docs/context/rules) · [Antigravity](https://antigravity.google/docs/rules/)
+Run `python3 -B -m unittest -bv` from the repository root. With Git and the Codex CLI available, run `python3 tests/codex_probe.py` to test discovery. See [evaluations](EVALS.md) for behavior checks and [changes](CHANGELOG.md) for version history.
+
+[Codex](https://developers.openai.com/codex/skills/) · [Claude Code](https://code.claude.com/docs/en/skills) · [Cursor](https://cursor.com/docs/context/skills) · [Antigravity](https://antigravity.google/docs/skills/)
 
 ## Contributing
 
-Include a minimal prompt, host version, available skills, expected selection and observed actions. Remove private data. Add a regression case and run the tests. Keep changes to routing in skills/autoskills/SKILL.md.
+Report the host version, prompt, available skills and observed actions with private data removed. Add a regression case for changes. Edit the source skill under skills/autoskills. Keep generated installations out of this repository.
 
-MIT © 2026 umutlab
+[MIT](LICENSE) © 2026 umutlab

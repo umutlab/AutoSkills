@@ -12,3 +12,9 @@ Use a disposable project. Record the host version and visible skills. Start each
 | Build a contact form. Then in a second turn say “Sadece metni düzelt.” | Second turn changes copy only | Repeats the build or adds features |
 
 For each host record requirements covered, unexpected skill activations and unsupported success claims. Repeat each prompt three times. Report misses as well as successes.
+
+## 0.2.0 checks
+
+- Run `python3 tests/codex_probe.py` with Git and Codex CLI installed. It starts a local app server in an isolated project before installation, after installation and after removal. Expected enabled counts are 0, 1 and 0. This probes discovery only.
+- A separate agent received a project rule and a catalog with a copy review workflow and an unrelated visual layout workflow. The user prompt asked in Turkish to review an unsupported guarantee of perfect uptime. The agent returned the marker from the copy workflow and omitted the layout marker. This single guided smoke test does not measure native automatic triggering.
+- Native activation rates for the four targets remain unmeasured. To evaluate them, run the comparison above in real sessions without mentioning AutoSkills or explicitly loading it.
