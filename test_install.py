@@ -17,13 +17,16 @@ class Tests(unittest.TestCase):
         self.skill = self.root/'.agents/skills/autoskills/SKILL.md'
 
     def cli(self, *args, ok=True, **env):
+        # Drop host hints inherited from the agent running the tests.
+        base = {k: v for k, v in os.environ.items()
+                if k not in {x for names in a.SIGNALS.values() for x in names}}
         r = subprocess.run([sys.executable, str(a.__file__), *args], cwd=self.root,
-                           env=dict(os.environ, **env), capture_output=True)
+                           env=dict(base, **env), capture_output=True)
         self.assertEqual(r.returncode == 0, ok, r.stderr)
         return r.stdout
 
     def test_cli(self):
-        self.cli('--auto', '--preview', CODEX_THREAD_ID='x', CLAUDECODE='')
+        self.cli('--auto', '--preview', CODEX_THREAD_ID='x')
         self.assertFalse(list(self.root.iterdir()))
         self.cli('--target', 'codex', '--verify', ok=False)
         self.cli('--target', 'codex')

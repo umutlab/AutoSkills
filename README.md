@@ -22,9 +22,9 @@ Using Claude web or desktop? [Follow the ZIP upload steps](#claude). For a codin
 
 For Claude web or desktop, upload the skill folder. No terminal is required.
 
-1. [Download the repository ZIP](https://github.com/umutlab/AutoSkills/archive/refs/heads/main.zip) and extract it.
-2. Open `skills` and compress just the `autoskills` folder into a new ZIP. Open the new ZIP and check that it contains `autoskills/SKILL.md` at the top level.
-3. With code execution enabled, open [Plugins](https://claude.ai/plugins) → **Add** → **Upload plugin** and select the new ZIP. If your sidebar shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill**.
+1. Download [autoskills.zip](https://github.com/umutlab/AutoSkills/releases/latest/download/autoskills.zip) from the latest release. It already contains `autoskills/SKILL.md` at the top level, so do not extract it.
+2. Prefer to build it yourself? From a checkout run `python3 install.py --zip autoskills.zip`.
+3. With code execution enabled, open [Plugins](https://claude.ai/plugins) → **Add** → **Upload plugin** and select the ZIP. If your sidebar shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill**.
 4. Confirm the skill is enabled under **Your plugins** or **Skills**. Start a new chat and ask Claude to use AutoSkills on a small task.
 
 This installs the standalone skill. Claude chooses when to use it. The upload adds no project rules or hooks. [Claude setup guide](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
@@ -104,20 +104,24 @@ Use the same target and path throughout. Without a path the destination is the c
 python3 install.py "../my-project" --auto --preview
 python3 install.py "../my-project" --target codex --update
 python3 install.py "../my-project" --target codex --uninstall
+python3 install.py "../my-project" --status
 python3 install.py --global --target claude --preview
+python3 install.py --zip autoskills.zip
 python3 install.py --version
 ```
+
+`--status` lists every managed path as `absent`, `not installed`, `current`, `outdated` or `error` without writing anything. Use it before an update or when a host does not pick up the skill. `--global --status` checks the personal skill folders.
 
 Use a fresh source checkout for updates. Global mode installs a personal skill only. Project mode also adds a routing rule for each request. See [installation and recovery](INSTALL.md) for differences and migration.
 
 ## Validation
 
-Run `python3 -B -m unittest -bv` from the repository root. With Git and the Codex CLI available, run `python3 tests/codex_probe.py` to test skill and hook discovery without granting hook approval. See [evaluations](EVALS.md) for behavior checks and [changes](CHANGELOG.md) for version history.
+Run `python3 -B -m unittest -bv` from the repository root. The suite covers installation, hooks, status and packaging. With Git and the Codex CLI available, run `python3 tests/codex_probe.py` to test skill and hook discovery without granting hook approval. See [evaluations](EVALS.md) for behavior checks and [changes](CHANGELOG.md) for version history.
 
 [Codex](https://developers.openai.com/codex/skills/) · [Claude Code](https://code.claude.com/docs/en/skills) · [Cursor](https://cursor.com/docs/context/skills) · [Antigravity](https://antigravity.google/docs/skills/)
 
 ## Contributing
 
-Report the host version, prompt, available skills and observed actions with private data removed. Add a regression case for changes. Edit the source skill under skills/autoskills. Keep generated installations out of this repository.
+Report routing misses with the **Routing report** issue form: host version, prompt, available skills and observed actions, with private data removed. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and releases and [SECURITY.md](SECURITY.md) for what the installer touches.
 
 [MIT](LICENSE) © 2026 umutlab

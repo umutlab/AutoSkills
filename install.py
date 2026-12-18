@@ -8,8 +8,9 @@ from pathlib import Path
 import stat
 import sys
 import tempfile
+import zipfile
 
-VERSION = '0.3.0'
+VERSION = '0.4.0'
 SOURCE = Path(__file__).resolve().parent / 'skills/autoskills/SKILL.md'
 START = b'<!-- autoskills:start -->'
 END = b'<!-- autoskills:end -->'
@@ -192,14 +193,16 @@ def rules(old, remove):
     return left + (START+b'\n'+header+b'\n'+body+END).replace(b'\n',nl) + right
 
 
+SIGNALS = {'claude': ('CLAUDECODE','CLAUDE_CODE_ENTRYPOINT'),
+           'codex': ('CODEX_THREAD_ID','CODEX_CI'),
+           'cursor': ('CURSOR_AGENT','CURSOR_TRACE_ID'),
+           'antigravity': ('ANTIGRAVITY_AGENT',)}
+
+
 def detect(root):
-    signals = {'claude': ('CLAUDECODE','CLAUDE_CODE_ENTRYPOINT'),
-               'codex': ('CODEX_THREAD_ID','CODEX_CI'),
-               'cursor': ('CURSOR_AGENT','CURSOR_TRACE_ID'),
-               'antigravity': ('ANTIGRAVITY_AGENT',)}
-    found = [k for k,v in signals.items() if any(os.getenv(x) for x in v)]
+    found = [k for k,v in SIGNALS.items() if any(os.getenv(x) for x in v)]
     if not found:
-        found = [k for k in signals if (root/('.'+k)).is_dir()]
+        found = [k for k in SIGNALS if (root/('.'+k)).is_dir()]
         if not found:
             found = [host for host, filename in [('shared','AGENTS.md'),('claude','CLAUDE.md')]
                      if (root/filename).is_file()]
@@ -329,6 +332,50 @@ def install(root, target='auto', remove=False, preview=False, verify=False,
     return len(changes)
 
 
+def status(root, personal=False):
+    """Report each managed path without writing anything."""
+    root = Path(root).resolve(strict=True)
+    print(f'AutoSkills {VERSION} | status | {root}')
+    checks = [(root/'.agents/skills/autoskills/SKILL.md', skill, b''),
+              (root/'.claude/skills/autoskills/SKILL.md', skill, b'')]
+    if not personal:
+        checks += [(root/'AGENTS.md', rules, START), (root/'CLAUDE.md', rules, START)]
+        checks += [(root/name, partial(hook_settings, host), HOOK_ID.encode())
+                   for host, name in HOOK_FILES.items()]
+    report = []
+    for path, transform, marker in checks:
+        try:
+            old = read(path, root)
+            if old is None:
+                state = 'absent'
+            elif marker not in old:
+                state = 'not installed'
+            else:
+                state = 'current' if transform(old, False) == old else 'outdated'
+        except (OSError, ValueError) as exc:
+            state = f'error: {exc}'
+        print(f'{state}: {path}')
+        report.append((path, state))
+    return report
+
+
+def package(out):
+    """Write a reproducible ZIP with autoskills/SKILL.md for Claude uploads."""
+    out = Path(out)
+    if out.exists():
+        raise ValueError(f'Refusing to overwrite {out}')
+    info = zipfile.ZipInfo('autoskills/SKILL.md', date_time=(2026, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o644 << 16
+    data = skill_data()
+    try:
+        with zipfile.ZipFile(out, 'x') as archive:
+            archive.writestr(info, data)
+    except FileExistsError as exc:
+        raise ValueError(f'Refusing to overwrite {out}') from exc
+    print(f'Packaged {out}')
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('root',nargs='?',metavar='project')
@@ -343,11 +390,25 @@ if __name__ == '__main__':
     m.add_argument('--verify',action='store_true')
     m.add_argument('--update',action='store_true')
     m.add_argument('--uninstall','--remove',action='store_true',dest='remove')
+    m.add_argument('--status',action='store_true',
+                   help='Report installed, outdated or edited files without writing')
+    m.add_argument('--zip',metavar='FILE',
+                   help='Write a skill ZIP for Claude web or desktop upload and exit')
     args = p.parse_args()
-    if args.personal and (args.root or args.target in ('auto','all')):
+    if args.zip and (args.root or args.personal):
+        p.error('--zip takes only an output file')
+    if args.personal and (args.root or args.target == 'all' or
+                          args.target == 'auto' and not args.status):
         p.error('--global requires an explicit single target without a project path')
     args.root = Path.home() if args.personal else args.root or Path.cwd()
+    options = vars(args)
+    report, out = options.pop('status'), options.pop('zip')
     try:
-        install(**vars(args))
+        if out:
+            package(out)
+        elif report:
+            status(args.root, args.personal)
+        else:
+            install(**options)
     except (ValueError,OSError) as exc:
         sys.exit(f'AutoSkills: {exc}')

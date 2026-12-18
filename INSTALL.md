@@ -6,7 +6,7 @@ Use this guide when the user requests installation, update or removal. Reading t
 2. Clone https://github.com/umutlab/AutoSkills.git into a fresh temporary directory outside the destination. Alternatively, use a GitHub connector to fetch `install.py` and `skills/autoskills/SKILL.md` from the same commit, retaining their relative paths. Inspect the files before running them. Use a trusted Python 3.9+ interpreter. No package installation or elevated access is needed.
 3. Choose the current host explicitly. Use `codex`, `claude` (Claude Code), `cursor` or `antigravity`. Use `all` only for both project layouts. `shared` means the same paths as Codex. Shared hosts use one copy, so removing it affects all three. If the host is unknown, try `--auto --preview` from the source with the absolute destination path. Detection uses environment hints then project files. If uncertain, ask which host. No background process is installed.
 4. Run the commands below from the source checkout, substituting the absolute destination and host. Use `py -3` on Windows if needed. Review the preview before applying. Do not commit, publish, install unrelated skills or change host permissions as part of setup.
-5. Check exit codes and inspect the resulting changes. Report the destination, paths, host, verification outcome and any limitations. Start a new session in the destination to check discovery. Do not report automatic activation based on a file check alone.
+5. Check exit codes and inspect the resulting changes. `--status` (0.4.0+) prints the state of every managed path without writing. Report the destination, paths, host, verification outcome and any limitations. Start a new session in the destination to check discovery. Do not report automatic activation based on a file check alone.
 
 ```sh
 python3 install.py "/absolute/path/to/project" --target codex --preview
@@ -26,6 +26,7 @@ To remove, append `--uninstall` to preview and apply. The alias `--remove` also 
 
 ## Troubleshooting
 
+- Run `python3 install.py "/absolute/path/to/project" --status` first. `outdated` means an update is available, `error` names the file that blocks installation.
 - A nonzero exit means setup or verification failed. Read the named path. Do not force overwrites. Save custom edits separately, restore the original managed section from a trusted copy, then retry. A checksum detects accidental changes, not authenticity.
 - Linked paths, ambiguous markers and read-only targets can prevent installation. The installer uses UTF-8, per-file replacement and best-effort rollback on handled write errors. Keep your own backup for interruptions or concurrent edits.
 - Check AGENTS.override.md, nested instructions, disabled skills, host context limits and project trust settings. For Claude Code check whether CLAUDE.md already imports AGENTS.md. The routing procedure should run once even if loaded twice.

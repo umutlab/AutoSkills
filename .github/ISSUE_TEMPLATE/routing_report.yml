@@ -1,0 +1,54 @@
+name: Routing report
+description: The agent picked the wrong skills, skipped a requirement or claimed work it did not do.
+labels: [routing]
+body:
+  - type: markdown
+    attributes:
+      value: Remove private data before posting. One prompt per report keeps cases reproducible.
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host
+      options: [Claude Code, Claude web or desktop, Codex, Cursor, Antigravity, Other]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Host and AutoSkills versions
+      placeholder: Claude Code 2.x, AutoSkills 0.4.0 (python3 install.py --version)
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Installation
+      options: [Project rule only, Project rule with hooks, Global skill, Claude ZIP upload]
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt
+      description: The exact request, in its original language.
+    validations:
+      required: true
+  - type: textarea
+    id: skills
+    attributes:
+      label: Available skills
+      description: Names of the skills the agent could see.
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed actions
+      description: Skills and tools the agent actually used, from its visible activity.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected evidence
+      description: What a correct run would show. See EVALS.md for examples.
+    validations:
+      required: true
