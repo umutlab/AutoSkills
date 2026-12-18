@@ -1,5 +1,6 @@
 """Install AutoSkills from a local checkout. No network or third-party packages."""
 import argparse
+import base64
 import hashlib
 import json
 from functools import partial
@@ -10,7 +11,7 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = '0.4.0'
+VERSION = '0.5.0'
 SOURCE = Path(__file__).resolve().parent / 'skills/autoskills/SKILL.md'
 START = b'<!-- autoskills:start -->'
 END = b'<!-- autoskills:end -->'
@@ -36,6 +37,13 @@ REMINDER = (
     'delegate only when allowed by the host and user. Check the combined result.'
 )
 HOOK_ID = 'autoskills_hook_v1'
+# 'sh' and 'powershell' need no Python at hook run time. The python forms are
+# the 0.3/0.4 handlers, kept so that updates migrate them and removal finds them.
+LAUNCHERS = ('sh', 'powershell', 'python', 'python3')
+
+
+def default_launcher():
+    return 'powershell' if os.name == 'nt' else 'sh'
 
 
 def hook_entry(host, created, launcher):
@@ -48,9 +56,21 @@ def hook_entry(host, created, launcher):
     elif host == 'antigravity':
         event = 'SessionStart'
         payload = {'injectSteps': [{'systemMessage': {'systemMessage': REMINDER}}]}
-    mode = 'new' if created else 'merged'
-    code = f'import json; print(json.dumps({payload!r})) # {HOOK_ID}_{mode}'
-    command = f'{launcher} -I -S -c "{code}"'
+    tag = f"{HOOK_ID}_{'new' if created else 'merged'}"
+    text = json.dumps(payload)
+    if launcher == 'sh':
+        # Single-quoted for sh, bash and zsh. The payload holds no single quote.
+        command = f"printf '%s\\n' '{text}' # {tag}"
+    elif launcher == 'powershell':
+        # Base64 keeps JSON quotes away from the outer shell, so the same string
+        # runs from cmd, PowerShell and Git Bash, whichever the host uses.
+        b64 = base64.b64encode(text.encode()).decode()
+        command = ('powershell -NoLogo -NoProfile -NonInteractive -Command "'
+                   '[Console]::Out.WriteLine([Text.Encoding]::UTF8.GetString('
+                   f"[Convert]::FromBase64String('{b64}'))) # {tag}\"")
+    else:
+        code = f'import json; print(json.dumps({payload!r})) # {tag}'
+        command = f'{launcher} -I -S -c "{code}"'
     if host == 'cursor':
         return event, {'command': command}
     handler = {'type': 'command', 'command': command}
@@ -78,7 +98,7 @@ def hook_settings(host, old, remove):
     section = cfg.setdefault(group, {})
     if not isinstance(section, dict):
         raise ValueError('Invalid hook configuration')
-    launcher = 'python' if os.name == 'nt' else 'python3'
+    launcher = default_launcher()
     event, entry = hook_entry(host, old is None, launcher)
     handlers = section.setdefault(event, [])
     if not isinstance(handlers, list):
@@ -87,7 +107,7 @@ def hook_settings(host, old, remove):
     if len(owned) != str(cfg).count(HOOK_ID) or len(owned) > 1:
         raise ValueError('Ambiguous AutoSkills hook')
     if owned:
-        match = [(new, exe) for new in (False, True) for exe in ('python', 'python3')
+        match = [(new, exe) for new in (False, True) for exe in LAUNCHERS
                  if owned[0] == hook_entry(host, new, exe)[1]]
         if not match:
             raise ValueError('Modified AutoSkills hook')
@@ -359,20 +379,87 @@ def status(root, personal=False):
     return report
 
 
-def package(out):
-    """Write a reproducible ZIP with autoskills/SKILL.md for Claude uploads."""
+HOOK_EVENTS = {'codex': 'UserPromptSubmit', 'claude': 'UserPromptSubmit',
+               'cursor': 'sessionStart', 'antigravity': 'SessionStart'}
+HOOK_NAMES = {'codex': 'Codex', 'claude': 'Claude Code', 'cursor': 'Cursor',
+              'antigravity': 'Antigravity'}
+
+
+def hooks_reference():
+    """Render references/hooks.md from the same entries the installer writes."""
+    out = [
+        '# AutoSkills event reminders',
+        '',
+        'Optional. Use only when the user asks for automatic AutoSkills reminders.',
+        'Each hook prints a fixed reminder. It needs no Python and never reads the prompt.',
+        '',
+        '1. Pick the host and operating system. Use the macOS and Linux command there,',
+        '   and the Windows command on Windows (it runs from cmd, PowerShell or Git Bash).',
+        '2. Show the user the file and the change, then ask before writing it.',
+        '3. If the file exists, add the handler to the event list and keep every other',
+        '   setting. If it does not exist, create it with the JSON below.',
+        '4. The host may require the user to review or trust the hook, for example',
+        '   `/hooks` in Codex. Never bypass that. Start a new session to test it.',
+        '5. To remove it, delete the handler whose command contains',
+        f'   `{HOOK_ID}`. Leave other handlers in place.',
+        '',
+        'With a source checkout, `python3 install.py PROJECT --target HOST --hooks`',
+        'does the same merge with preview, verification and removal.',
+    ]
+    for host, path in HOOK_FILES.items():
+        out += ['', f'## {HOOK_NAMES[host]}', '',
+                f'File: `{path}`. Event: `{HOOK_EVENTS[host]}`.']
+        for label, launcher in (('macOS and Linux', 'sh'), ('Windows', 'powershell')):
+            cfg = hook_settings_for(host, launcher)
+            out += ['', f'{label}:', '', '```json',
+                    json.dumps(cfg, indent=2, ensure_ascii=False), '```']
+    return '\n'.join(out) + '\n'
+
+
+def hook_settings_for(host, launcher):
+    event, entry = hook_entry(host, False, launcher)
+    group = 'autoskills' if host == 'antigravity' else 'hooks'
+    cfg = {'version': 1} if host == 'cursor' else {}
+    cfg[group] = {event: [entry]}
+    return cfg
+
+
+def skill_files():
+    """Files of the source skill folder, with LF endings, sorted by path."""
+    files = {'SKILL.md': skill_data()}
+    folder = SOURCE.parent
+    for path in sorted(folder.rglob('*')):
+        name = path.relative_to(folder).as_posix()
+        if path.is_file() and name != 'SKILL.md' and '__pycache__' not in name:
+            files[name] = lf(path.read_bytes())
+    files['LICENSE'] = lf((folder.parent.parent/'LICENSE').read_bytes())
+    return files
+
+
+def package(out, flat=False):
+    """Write a reproducible skill ZIP.
+
+    The default layout keeps autoskills/SKILL.md at the top, as Claude uploads
+    expect. flat=True puts SKILL.md at the root, as marketplaces such as Agensi
+    expect.
+    """
     out = Path(out)
     if out.exists():
         raise ValueError(f'Refusing to overwrite {out}')
-    info = zipfile.ZipInfo('autoskills/SKILL.md', date_time=(2026, 1, 1, 0, 0, 0))
-    info.compress_type = zipfile.ZIP_DEFLATED
-    info.external_attr = 0o644 << 16
-    data = skill_data()
+    prefix = '' if flat else 'autoskills/'
+    files = skill_files()
     try:
         with zipfile.ZipFile(out, 'x') as archive:
-            archive.writestr(info, data)
+            for name, data in files.items():
+                info = zipfile.ZipInfo(prefix + name, date_time=(2026, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                archive.writestr(info, data)
     except FileExistsError as exc:
         raise ValueError(f'Refusing to overwrite {out}') from exc
+    except BaseException:
+        out.unlink(missing_ok=True)
+        raise
     print(f'Packaged {out}')
 
 
@@ -394,18 +481,22 @@ if __name__ == '__main__':
                    help='Report installed, outdated or edited files without writing')
     m.add_argument('--zip',metavar='FILE',
                    help='Write a skill ZIP for Claude web or desktop upload and exit')
+    p.add_argument('--flat',action='store_true',
+                   help='With --zip, put SKILL.md at the ZIP root for marketplaces')
     args = p.parse_args()
     if args.zip is not None and (not args.zip or args.root or args.personal):
         p.error('--zip takes only a non-empty output file')
+    if args.flat and args.zip is None:
+        p.error('--flat requires --zip')
     if args.personal and (args.root or args.target == 'all' or
                           args.target == 'auto' and not args.status):
         p.error('--global requires an explicit single target without a project path')
     args.root = Path.home() if args.personal else args.root or Path.cwd()
     options = vars(args)
-    report, out = options.pop('status'), options.pop('zip')
+    report, out, flat = options.pop('status'), options.pop('zip'), options.pop('flat')
     try:
         if out is not None:
-            package(out)
+            package(out, flat)
         elif report:
             status(args.root, args.personal)
         else:

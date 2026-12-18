@@ -27,5 +27,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -B -m unittest -bv
-      - name: Build the Claude upload ZIP
-        run: python -B install.py --zip autoskills.zip
+      - name: Build the upload ZIPs
+        run: |
+          python -B install.py --zip autoskills.zip
+          python -B install.py --zip autoskills-flat.zip --flat
