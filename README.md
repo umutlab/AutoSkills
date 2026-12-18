@@ -6,13 +6,81 @@ For example, ask for a responsive product page with keyboard navigation and sear
 
 ## Install with your agent
 
-Open the project you want to configure and paste this request.
+Using Claude web or desktop? [Follow the ZIP upload steps](#claude). For a coding agent with terminal access, open your project and paste this request.
 
 > Install AutoSkills from https://github.com/umutlab/AutoSkills in this project. Follow INSTALL.md for your host, preserve my instructions and verify the result.
 
 > https://github.com/umutlab/AutoSkills deposundaki INSTALL.md dosyasını takip ederek AutoSkills'i bu projeye kur. Mevcut talimatlarımı koru ve kurulumu doğrula.
 
 **Agents handling an installation request:** read [INSTALL.md](INSTALL.md) first. The source checkout and destination project are separate directories.
+
+## Installation by platform
+
+[Claude](#claude) · [Claude Code](#claude-code) · [Antigravity](#antigravity) · [Codex](#codex)
+
+### Claude
+
+For Claude web or desktop, upload the skill folder. No terminal is required.
+
+1. [Download the repository ZIP](https://github.com/umutlab/AutoSkills/archive/refs/heads/main.zip) and extract it.
+2. Open `skills` and compress just the `autoskills` folder into a new ZIP. Open the new ZIP and check that it contains `autoskills/SKILL.md` at the top level.
+3. With code execution enabled, open [Plugins](https://claude.ai/plugins) → **Add** → **Upload plugin** and select the new ZIP. If your sidebar shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill**.
+4. Confirm the skill is enabled under **Your plugins** or **Skills**. Start a new chat and ask Claude to use AutoSkills on a small task.
+
+This installs the standalone skill. Claude chooses when to use it. The upload adds no project rules or hooks. [Claude setup guide](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
+### Prepare the coding tools
+
+For Claude Code, Antigravity or Codex, open a terminal in the **parent directory** of your project. With Git and Python 3.9+ installed, run these commands once.
+
+```sh
+git clone https://github.com/umutlab/AutoSkills.git
+cd AutoSkills
+```
+
+Stay in the AutoSkills checkout. Replace `../my-project` below with your existing project path. On Windows, use `py -3` in place of `python3` if needed. Run the preview first and review the listed changes. To include optional event reminders, add `--hooks` to **all three commands** for your tool.
+
+### Claude Code
+
+Complete [the shared setup](#prepare-the-coding-tools), then run these commands.
+
+```sh
+python3 install.py "../my-project" --target claude --preview
+python3 install.py "../my-project" --target claude
+python3 install.py "../my-project" --target claude --verify
+```
+
+Open a fresh Claude Code session in the target project. Type `/autoskills` to check discovery. The installer adds `.claude/skills/autoskills/SKILL.md` and a rule in `CLAUDE.md`. Optional prompt hooks use `.claude/settings.json`.
+
+### Antigravity
+
+Complete [the shared setup](#prepare-the-coding-tools), then run these commands.
+
+```sh
+python3 install.py "../my-project" --target antigravity --preview
+python3 install.py "../my-project" --target antigravity
+python3 install.py "../my-project" --target antigravity --verify
+```
+
+Reopen the target workspace and start a new conversation. Check that `autoskills` appears in the available skills. The installer adds `.agents/skills/autoskills/SKILL.md` and a rule in `AGENTS.md`. Optional session-start hooks use `.agents/hooks.json`.
+
+### Codex
+
+Complete [the shared setup](#prepare-the-coding-tools), then run these commands.
+
+```sh
+python3 install.py "../my-project" --target codex --preview
+python3 install.py "../my-project" --target codex
+python3 install.py "../my-project" --target codex --verify
+```
+
+Start Codex in the target project. In the CLI, run `/skills` and look for `autoskills`. The installer adds `.agents/skills/autoskills/SKILL.md` and a rule in `AGENTS.md`. If you enabled prompt hooks, open `/hooks` to review the command from `.codex/hooks.json` and decide whether to trust it.
+
+### Check automatic selection
+
+Ask for a task without naming any skills, such as “Review this page for keyboard accessibility and missing SEO metadata.” Check the agent's activity for the workflows it actually used. `--verify` checks files only. AutoSkills can select only skills already available to the agent.
+
+For Cursor use `--target cursor`. For both project layouts use `--target all`. See [INSTALL.md](INSTALL.md) for shared paths, updates and removal.
 
 ## Event reminders and subagents
 
@@ -27,26 +95,6 @@ Codex and Claude Code receive a reminder on prompt submission. Cursor and Antigr
 | Large independent deliverables | Start with two workers, at most three concurrently |
 
 The agent considers complexity, dependencies, expected benefit and host limits. An explicit no-delegation request wins. Where the host requires direct permission, ask for parallel work in your prompt. Workers do not spawn further agents. The coordinator verifies the combined result.
-
-## Manual setup
-
-Use Python 3.9+ and Git. On Windows, replace `python3` with `py -3`. From a directory alongside your project, replace `../my-project` with its actual path and choose a target.
-
-```sh
-git clone https://github.com/umutlab/AutoSkills.git
-cd AutoSkills
-python3 install.py "../my-project" --target codex --preview
-python3 install.py "../my-project" --target codex
-python3 install.py "../my-project" --target codex --verify
-```
-
-| Target | Project skill | Project instructions |
-| --- | --- | --- |
-| codex, cursor, antigravity or shared | .agents/skills/autoskills/SKILL.md | AGENTS.md |
-| claude | .claude/skills/autoskills/SKILL.md | CLAUDE.md |
-| all | Both paths | Both files |
-
-Start a fresh agent session in the target project. Ask for a small change and check which workflows were used. Verification checks the installed files. The host controls discovery, invocation and permissions. AutoSkills does not download other skills.
 
 ## Other commands
 
