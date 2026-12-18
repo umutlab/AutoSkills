@@ -395,8 +395,8 @@ if __name__ == '__main__':
     m.add_argument('--zip',metavar='FILE',
                    help='Write a skill ZIP for Claude web or desktop upload and exit')
     args = p.parse_args()
-    if args.zip and (args.root or args.personal):
-        p.error('--zip takes only an output file')
+    if args.zip is not None and (not args.zip or args.root or args.personal):
+        p.error('--zip takes only a non-empty output file')
     if args.personal and (args.root or args.target == 'all' or
                           args.target == 'auto' and not args.status):
         p.error('--global requires an explicit single target without a project path')
@@ -404,7 +404,7 @@ if __name__ == '__main__':
     options = vars(args)
     report, out = options.pop('status'), options.pop('zip')
     try:
-        if out:
+        if out is not None:
             package(out)
         elif report:
             status(args.root, args.personal)
