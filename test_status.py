@@ -104,6 +104,12 @@ class Package(unittest.TestCase):
                        capture_output=True, check=True)
         self.assertTrue(zipfile.is_zipfile(out))
 
+    def test_empty_zip_path_never_installs(self):
+        r = subprocess.run([sys.executable, str(a.__file__), '--zip', '', '--target', 'codex'],
+                           cwd=self.dir, capture_output=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(list(self.dir.iterdir()), [])
+
 
 if __name__ == '__main__':
     unittest.main()
