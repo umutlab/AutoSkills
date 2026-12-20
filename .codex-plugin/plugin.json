@@ -1,6 +1,6 @@
 {
   "name": "autoskills",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Automatic skill routing for coding agents: matches each request to the skills you already have, runs prerequisites first and verifies the result.",
   "author": {
     "name": "umutlab",

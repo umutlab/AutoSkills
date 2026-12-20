@@ -1,5 +1,11 @@
 # Changes
 
+## 0.7.0 · 2026-12-20
+
+- Rewrite the project rule as a direct instruction: before a request to build, change, fix, review or check something, invoke the `autoskills` skill once, with the Skill tool in Claude Code, and skip it for short answers. The old wording ("consult the enabled autoskills skill") was not followed in our Claude Code tests. `--update` replaces rule blocks written by earlier versions.
+- Rewrite `SKILL.md` in plainer language: a description that says what the skill does and when, a line that tells delegated workers to skip it, a one-line `Skills:` note when skills are selected, implied requirements in step 3, and a worked example.
+- Record before and after measurements in [EVALS.md](EVALS.md#070-measurements). The README now says that a plugin-only install was rarely picked up on its own and recommends the project rule for automatic routing.
+
 ## 0.6.0 · 2026-12-20
 
 - Install as a native plugin. The repository now carries plugin manifests for Claude Code (`.claude-plugin`), Codex (`.codex-plugin` and `.agents/plugins`), Cursor and Antigravity, and a Gemini CLI extension. Claude Code, Codex and GitHub Copilot CLI install it with two commands from the `umutlab/AutoSkills` marketplace, without Python.
