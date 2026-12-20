@@ -39,7 +39,7 @@ AutoSkills never installs other skills. It can only choose among the ones your a
 
 Installation differs by host. If you use more than one, install AutoSkills for each one.
 
-A plugin or extension install adds the skill, and the agent decides when to use it. To make every request in a project go through AutoSkills, also add the [project rule](#project-rules-and-event-reminders).
+A plugin or extension install adds the skill, and the agent decides when to use it. In our Claude Code tests, the agent never chose AutoSkills on its own after a plugin-only install. For automatic routing, also add the [project rule](#project-rules-and-event-reminders): it is what made the agent use AutoSkills in our [measurements](EVALS.md#070-measurements).
 
 | Host | Install | Tested by us |
 | --- | --- | --- |

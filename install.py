@@ -11,7 +11,7 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = '0.6.0'
+VERSION = '0.7.0'
 SOURCE = Path(__file__).resolve().parent / 'skills/autoskills/SKILL.md'
 START = b'<!-- autoskills:start -->'
 END = b'<!-- autoskills:end -->'
@@ -19,10 +19,11 @@ STAMP = b'<!-- autoskills:sha256='
 LEGACY = 'd49253d0a3926b98926766646914a63bdde8c4f50003befe0329fc6151d75d27'
 HOSTS = ('auto','shared','codex','cursor','antigravity','claude','all')
 RULE = b"""## AutoSkills
-For each user request, consult the enabled autoskills skill once before
-substantive work. Match requirements to available skills, apply relevant
-workflows and verify results. If autoskills is unavailable, follow this
-routine directly. Skip unrelated skills and never recurse into this rule."""
+Before working on any request to build, change, fix, review or check
+something, invoke the autoskills skill once and follow it. In Claude Code,
+call it with the Skill tool. Skip it for a short explanation or a one-line
+answer. If the skill is unavailable, match the request to the available
+skills yourself and verify the result. Never recurse into this rule."""
 
 
 HOOK_FILES = {
