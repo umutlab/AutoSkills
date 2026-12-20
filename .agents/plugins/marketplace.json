@@ -1,0 +1,20 @@
+{
+  "name": "autoskills",
+  "interface": {
+    "displayName": "AutoSkills"
+  },
+  "plugins": [
+    {
+      "name": "autoskills",
+      "source": {
+        "source": "url",
+        "url": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

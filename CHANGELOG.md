@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.0 · 2026-12-20
+
+- Install as a native plugin. The repository now carries plugin manifests for Claude Code (`.claude-plugin`), Codex (`.codex-plugin` and `.agents/plugins`), Cursor and Antigravity, and a Gemini CLI extension. Claude Code, Codex and GitHub Copilot CLI install it with two commands from the `umutlab/AutoSkills` marketplace, without Python.
+- Reorganize the README by host, with a contents list, per-host install, update and removal commands, and a note of which hosts we have tested.
+- Add tests that every manifest parses, names `autoskills`, matches the installer version and points at the real skill.
+
 ## 0.5.0 · 2026-12-18
 
 - Event hooks no longer need Python at run time. macOS and Linux print the reminder with `printf`; Windows uses built-in Windows PowerShell with a base64 payload, so the command works whether the host runs it in cmd, PowerShell or Git Bash. `--hooks --update` replaces 0.3 and 0.4 Python handlers and removal still recognizes them.

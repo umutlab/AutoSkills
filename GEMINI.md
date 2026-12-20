@@ -1,0 +1,1 @@
+@./skills/autoskills/SKILL.md
