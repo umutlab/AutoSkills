@@ -35,6 +35,17 @@ AutoSkills is one skill, `autoskills`, that runs once per request:
 
 AutoSkills never installs other skills. It can only choose among the ones your agent already has.
 
+### Modes
+
+| Mode | What it does |
+| --- | --- |
+| Off | AutoSkills does nothing until you turn it back on |
+| Lite | Chooses and runs skills, but works alone and keeps the final check short |
+| Full | Everything above. The default |
+| Ultra | Runs for every request, short questions included, and checks each change independently |
+
+In Claude Code, the plugin adds an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt, and your choice is kept for later sessions. In other agents, and in Claude Code without the plugin, write "AutoSkills lite" (or off, full, ultra) and the agent keeps it for the session.
+
 ## Installation
 
 Installation differs by host. If you use more than one, install AutoSkills for each one.

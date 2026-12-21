@@ -1,5 +1,9 @@
 # Changes
 
+## 0.8.0 · 2026-12-21
+
+- Add modes: Off, Lite, Full (the default) and Ultra. In Claude Code the plugin draws an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt, keeps the choice across sessions and passes the active mode to the agent. In other agents, write "AutoSkills lite" (or off, full, ultra) to switch for the session.
+
 ## 0.7.0 · 2026-12-20
 
 - Rewrite the project rule as a direct instruction: before a request to build, change, fix, review or check something, invoke the `autoskills` skill once, with the Skill tool in Claude Code, and skip it for short answers. The old wording ("consult the enabled autoskills skill") was not followed in our Claude Code tests. `--update` replaces rule blocks written by earlier versions.
