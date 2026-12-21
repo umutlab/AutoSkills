@@ -9,6 +9,15 @@ If another agent started you to do one bounded part of a larger task, skip this 
 
 Run once per request. A project rule and a skill invocation count as the same entry. Never select AutoSkills as a dependency.
 
+## Modes
+
+The user can switch modes by writing "AutoSkills off", "lite", "full" or "ultra". Keep the choice for the rest of the session. In Claude Code the AutoSkills row above the prompt sets the mode, and the active one reaches you as a note in your instructions.
+
+- **Off:** do nothing, and ignore the AutoSkills project rule until the user turns it back on.
+- **Lite:** choose and run skills, but work alone and keep the final check short.
+- **Full:** everything in this file. This is the default.
+- **Ultra:** run for every request, short questions included. Check each change independently: with one reviewer when delegation is allowed, otherwise by rerunning the checks yourself.
+
 ## Route the request
 
 1. **Understand the request.** Note what the user wants, what must not change, what is excluded and how success will be checked, in the user's language. Keep advice apart from changes, and preparing something apart from publishing it.

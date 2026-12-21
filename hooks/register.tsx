@@ -1,0 +1,70 @@
+import { atom, read, update } from 'claude-code'
+import type { Register } from 'claude-code'
+
+import type { Mode } from '../types'
+
+const mode = atom({ plugin: 'autoskills', key: 'mode' } as const, 'full')
+
+const LABELS: readonly [Mode, string][] = [
+  ['off', 'Off'],
+  ['lite', 'Lite'],
+  ['full', 'Full'],
+  ['ultra', 'Ultra'],
+]
+
+// Full is the skill as written, so it adds nothing to the prompt.
+const NOTES: Record<Mode, string | null> = {
+  off: 'AutoSkills is off. Do not invoke the autoskills skill or follow the AutoSkills project rule until the user turns it back on.',
+  lite: 'AutoSkills mode: lite. Pick and run the skills that fit, but work alone, never delegate, and keep the final check short.',
+  full: null,
+  ultra: 'AutoSkills mode: ultra. Invoke the autoskills skill for every request, short questions included. Before reporting a change, check it independently: with one reviewer when delegation is allowed, otherwise by rerunning the checks yourself.',
+}
+
+const isMode = (value: unknown): value is Mode => LABELS.some(([m]) => m === value)
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    const saved = await $.store.get('mode')
+    if (isMode(saved)) {
+      await update($, mode, () => saved)
+    }
+
+    return next(e)
+  })
+
+  on('prompt.compose', async ($, e, next) => {
+    const result = await next(e)
+    const note = NOTES[await read($, mode)]
+
+    return note
+      ? { sections: [...result.sections, { id: 'autoskills:mode', text: note, scope: 'session' }] }
+      : result
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.props.hasSurvey) {
+      return next(e)
+    }
+
+    const current = await read($, mode)
+    const { Box, Button, Text } = $.ui.resolve(e)
+    const pick = async (m: Mode) => {
+      await update($, mode, () => m)
+      await $.store.set('mode', m)
+    }
+
+    return (
+      <Box gap="sm">
+        <Text dimColor={current === 'off'}>AutoSkills</Text>
+        {LABELS.map(([m, label]) => (
+          <Button
+            key={m}
+            label={label}
+            variant={m === current ? 'primary' : 'secondary'}
+            onPress={() => pick(m)}
+          />
+        ))}
+      </Box>
+    )
+  })
+}

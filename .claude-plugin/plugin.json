@@ -1,7 +1,7 @@
 {
   "name": "autoskills",
   "description": "Automatic skill routing for coding agents: matches each request to the skills you already have, runs prerequisites first and verifies the result.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "author": {
     "name": "umutlab",
     "url": "https://github.com/umutlab"
@@ -9,5 +9,6 @@
   "homepage": "https://github.com/umutlab/AutoSkills",
   "repository": "https://github.com/umutlab/AutoSkills",
   "license": "MIT",
-  "keywords": ["skills", "skill-routing", "agents", "workflow", "verification"]
+  "keywords": ["skills", "skill-routing", "agents", "workflow", "verification"],
+  "types": "./types/index.d.ts"
 }
