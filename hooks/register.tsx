@@ -4,6 +4,8 @@ import type { Register } from 'claude-code'
 import type { Mode } from '../types'
 
 const mode = atom({ plugin: 'autoskills', key: 'mode' } as const, 'full')
+// Skills the agent opened for the latest request, shown in the row.
+const used = atom({ plugin: 'autoskills', key: 'used' } as const, [] as string[])
 
 const LABELS: readonly [Mode, string][] = [
   ['off', 'Off'],
@@ -15,9 +17,9 @@ const LABELS: readonly [Mode, string][] = [
 // Full is the skill as written, so it adds nothing to the prompt.
 const NOTES: Record<Mode, string | null> = {
   off: 'AutoSkills is off. Do not invoke the autoskills skill or follow the AutoSkills project rule until the user turns it back on.',
-  lite: 'AutoSkills mode: lite. Pick and run the skills that fit, but work alone, never delegate, and keep the final check short.',
+  lite: 'AutoSkills mode: lite. Pick and run the skills that fit and write the least code, but work alone, never delegate, and keep the final check short.',
   full: null,
-  ultra: 'AutoSkills mode: ultra. Invoke the autoskills skill for every request, short questions included. Before reporting a change, check it independently: with one reviewer when delegation is allowed, otherwise by rerunning the checks yourself.',
+  ultra: 'AutoSkills mode: ultra. Invoke the autoskills skill for every request, short questions included. Before building, question the request and push back on any part the need does not justify. Before reporting a change, check it independently: with one reviewer when delegation is allowed, otherwise by rerunning the checks yourself.',
 }
 
 const isMode = (value: unknown): value is Mode => LABELS.some(([m]) => m === value)
@@ -31,6 +33,21 @@ export const register: Register = on => {
 
     return next(e)
   })
+
+  on('prompt.submit', async ($, e, next) => {
+    await update($, used, () => [])
+
+    return next(e)
+  }).catch(($, e, next) => next(e))
+
+  on('tool.call', { tool: 'Skill' }, async ($, e, next) => {
+    const name = e.skill.replace(/^autoskills:/, '')
+    if (name !== 'autoskills') {
+      await update($, used, list => (list.includes(name) ? list : [...list, name]))
+    }
+
+    return next(e)
+  }).catch(($, e, next) => next(e))
 
   on('prompt.compose', async ($, e, next) => {
     const result = await next(e)
@@ -47,6 +64,7 @@ export const register: Register = on => {
     }
 
     const current = await read($, mode)
+    const skills = await read($, used)
     const { Box, Button, Text } = $.ui.resolve(e)
     const pick = async (m: Mode) => {
       await update($, mode, () => m)
@@ -64,6 +82,7 @@ export const register: Register = on => {
             onPress={() => pick(m)}
           />
         ))}
+        {skills.length > 0 && <Text dimColor>Skills: {skills.join(', ')}</Text>}
       </Box>
     )
   })

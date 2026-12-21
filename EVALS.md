@@ -70,3 +70,29 @@ Codex CLI 0.177.4 (`codex exec -s read-only`, default model) with the same proje
 | 0.7.0 rule + 0.7.0 skill | 3/3 | 0/3 | 0/1 |
 
 Codex already followed the 0.6.0 rule. With 0.7.0 it skipped the unrelated layout skill and did not open AutoSkills for the one-sentence question, as the new description says. Both arms used `a11y-check` and `seo-meta` for prompt A.
+
+## Least-code measurements
+
+Claude Code 2.1.341 (`claude -p --setting-sources project`), with the project rule in `CLAUDE.md` and the skills in `.claude/skills`. Each run started from the same three-file Python project: `utils.py` with a `slugify` helper, `app.py` that uses it and an empty `stats.py`. Besides AutoSkills, the agent could see a `python-tdd` skill and an unrelated `release-publish` skill. Bash was off, so the agent could not run its own tests. A separate script checked every result.
+
+Tasks:
+
+- **slugs:** add `unique_slugs(titles)` to `app.py`, numbering repeats as `title-2`, `title-3`.
+- **median:** add `median(values)` to `stats.py`, raising `ValueError` for an empty list.
+- **words:** add `top_words(path)` to `stats.py`, returning the 3 most common lowercase words with their counts.
+
+"Code lines" counts non-blank, non-comment lines added outside `test_*.py`, averaged per task. The old skill is the 0.8.0 `SKILL.md`; the new one adds "Write the least code".
+
+| Model | Skill | Runs | Correct | Code lines (slugs / median / words) | Total | Used `python-tdd` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Haiku | 0.8.0 | 18 | 18/18 | 13.8 / 11.7 / 12.5 | 38.0 | 18/18 |
+| Haiku | least code | 18 | 18/18 | 12.8 / 10.0 / 7.3 | 30.2 | 12/18 |
+| Sonnet | 0.8.0 | 6 | 6/6 | 16.0 / 11.0 / 9.0 | 36.0 | 6/6 |
+| Sonnet | least code | 6 | 6/6 | 12.5 / 5.5 / 6.5 | 24.5 | 6/6 |
+
+- The new skill cut added code by about a fifth on Haiku and a third on Sonnet, and every result stayed correct.
+- In the first Haiku round, both versions already used `statistics` and `collections.Counter`, so the saving did not come from reaching for the standard library.
+- On Haiku the new skill skipped `python-tdd` in 6 of 18 runs, even after we said that skipping unrequested features never drops a chosen skill. Those runs still wrote tests.
+- Neither version used `release-publish`.
+
+The Haiku rows combine two rounds of 9 runs each. The first round used a draft that said only "skip what nobody asked for": 31.3 lines in total, against 29.0 with the final wording, and the same 6 of 9 runs with `python-tdd`. The tasks are small and the samples are few, so treat these numbers as a direction, not as rates.
