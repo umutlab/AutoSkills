@@ -1,10 +1,11 @@
+import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
+import type { TestBody } from 'claude-code/testing'
 
-const BAND = { plugin: 'autoskills', component: 'AbovePrompt', props: {} } as const
+const BAND = { plugin: 'autoskills', component: 'AbovePrompt', props: {} as never } as const
 const COMPOSE = { model: 'm', promptModel: 'm', surfaces: [], tools: [], outputStyle: null, traits: [] } as const
 
-type $ = Parameters<Parameters<typeof test>[1]>[0]
-type On = Parameters<Parameters<typeof test>[1]>[1]
+type $ = Parameters<TestBody>[0]
 // The engine's own answers beneath the plugin, plus a store in memory.
 const engine = (on: On, entries?: Record<string, unknown>) => {
   mock.store(on, entries)
@@ -47,4 +48,21 @@ test('a damaged saved value falls back to full', async ($, on) => {
   engine(on, { mode: 'loud' })
   await $.session.start({ cwd: '/p', surface: 'desktop', isInteractive: true })
   expect(await note($)).toBeUndefined()
+})
+
+test('the row lists the skills opened for the latest request', async ($, on) => {
+  engine(on)
+  on('tool.call', () => ({ result: 'ok' }) as never)
+  on('prompt.submit', (_, e) => e)
+  await $.tool.call({ tool: 'Skill', skill: 'test-runner' })
+  await $.tool.call({ tool: 'Skill', skill: 'autoskills:autoskills' })
+  await $.tool.call({ tool: 'Skill', skill: 'test-runner' })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: 'Skills: test-runner' })).toBeDefined()
+  await ui.unmount()
+
+  await $.prompt.submit({ text: 'next' } as never)
+  const fresh = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await fresh.find({ type: 'Text', text: /Skills:/ })).toBeUndefined()
+  await fresh.unmount()
 })

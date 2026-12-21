@@ -1,7 +1,7 @@
 {
   "name": "autoskills",
   "displayName": "AutoSkills",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Automatic skill routing for coding agents: matches each request to the skills you already have, runs prerequisites first and verifies the result.",
   "suggestedPrompts": [
     "Review this page for keyboard accessibility and missing SEO metadata",

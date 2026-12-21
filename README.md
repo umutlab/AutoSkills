@@ -35,6 +35,10 @@ AutoSkills is one skill, `autoskills`, that runs once per request:
 
 AutoSkills never installs other skills. It can only choose among the ones your agent already has.
 
+When the work is code, AutoSkills also tells the agent to write the least code that fully solves it: reuse what the project has, prefer the standard library, add nothing nobody asked for, and keep tests and safety checks. In our tests this cut added code by a fifth to a third, with every result still correct ([measurements](EVALS.md#least-code-measurements)).
+
+When you say the project is done or ask whether it is ready to release, AutoSkills scans the whole project once more: security problems, dead code, repeated code, unused or replaceable dependencies and slow spots. It reports them ranked by impact and fixes only what you approve, rerunning the tests after each fix.
+
 ### Modes
 
 | Mode | What it does |
@@ -44,7 +48,7 @@ AutoSkills never installs other skills. It can only choose among the ones your a
 | Full | Everything above. The default |
 | Ultra | Runs for every request, short questions included, and checks each change independently |
 
-In Claude Code, the plugin adds an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt, and your choice is kept for later sessions. In other agents, and in Claude Code without the plugin, write "AutoSkills lite" (or off, full, ultra) and the agent keeps it for the session.
+In Claude Code, the plugin adds an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt, and your choice is kept for later sessions. The row also lists the skills the agent opened for your latest request. In other agents, and in Claude Code without the plugin, write "AutoSkills lite" (or off, full, ultra) and the agent keeps it for the session.
 
 ## Installation
 

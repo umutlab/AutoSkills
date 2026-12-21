@@ -1,5 +1,13 @@
 # Changes
 
+## 0.9.0 · 2026-12-21
+
+- Add "Write the least code" to the skill: when the work is code, solve it with the least new code, reuse the project and the standard library, and keep tests and safety checks. Bug fixes reproduce first and fix the cause in shared code; reviews also point out code that can go; deliberate shortcuts get a comment naming their limit. When choosing skills for code, prefer one made for the language or kind of change. Measured in [EVALS.md](EVALS.md#least-code-measurements).
+- Add "Finish the project": when the user says the project is done, asks whether it is ready to release, or asks for an optimization or security pass, the agent scans the whole project for security problems, dead code, repetition, unused or replaceable dependencies and slow spots, reports them ranked by impact and applies only approved fixes, rerunning tests after each.
+- Lite mode now follows "Write the least code"; Ultra mode questions the request before building.
+- The Claude Code row lists the skills the agent opened for the latest request.
+- Add a plugin icon.
+
 ## 0.8.0 · 2026-12-21
 
 - Add modes: Off, Lite, Full (the default) and Ultra. In Claude Code the plugin draws an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt, keeps the choice across sessions and passes the active mode to the agent. In other agents, write "AutoSkills lite" (or off, full, ultra) to switch for the session.
