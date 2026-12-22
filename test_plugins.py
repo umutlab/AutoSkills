@@ -55,6 +55,10 @@ class Manifests(unittest.TestCase):
         for path in imports:
             self.assertTrue((ROOT / path).is_file(), path)
 
+    def test_claude_module_sends_the_installer_rule(self):
+        rule = ' '.join(install.RULE.decode().split('\n')[1:])
+        self.assertIn(f"'{rule}'", (ROOT / 'hooks' / 'register.tsx').read_text(encoding='utf-8'))
+
     def test_plugin_files_stay_out_of_the_upload_zip(self):
         names = set(install.skill_files())
         self.assertEqual(names, {'SKILL.md', 'references/hooks.md', 'LICENSE'})

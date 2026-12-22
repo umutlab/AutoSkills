@@ -1,70 +1,105 @@
-# AutoSkills
+<p align="center">
+  <img src=".claude-plugin/icon.png" alt="AutoSkills logo" width="112">
+</p>
 
-Give your agent a task without naming every skill. AutoSkills helps it match the work to the skills it can actually use, follow prerequisites and check the result.
+<h1 align="center">AutoSkills</h1>
 
-For example, ask for a responsive product page with keyboard navigation and search metadata. With the right skills available, the agent should combine frontend, accessibility and SEO checks and leave deployment alone.
+<p align="center"><strong>Your coding agent has the right skills. AutoSkills helps it use them.</strong></p>
 
-## Table of contents
+<p align="center">
+  <a href="https://github.com/umutlab/AutoSkills/actions/workflows/tests.yml"><img src="https://github.com/umutlab/AutoSkills/actions/workflows/tests.yml/badge.svg?branch=main" alt="Test status"></a>
+  <a href="https://github.com/umutlab/AutoSkills/releases/latest"><img src="https://img.shields.io/github/v/release/umutlab/AutoSkills" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/umutlab/AutoSkills" alt="MIT license"></a>
+</p>
 
-- [How it works](#how-it-works)
-- [Installation](#installation)
-  - [Claude Code](#claude-code)
-  - [Codex CLI](#codex-cli)
-  - [GitHub Copilot CLI](#github-copilot-cli)
-  - [Antigravity](#antigravity)
-  - [Gemini CLI](#gemini-cli)
-  - [Cursor](#cursor)
-  - [Claude web and desktop](#claude-web-and-desktop)
-  - [Skill marketplaces](#skill-marketplaces)
-  - [Any agent: ask it to install](#any-agent-ask-it-to-install)
-- [Project rules and event reminders](#project-rules-and-event-reminders)
-- [Check that it works](#check-that-it-works)
-- [Updating and removing](#updating-and-removing)
-- [What's inside](#whats-inside)
-- [Contributing](#contributing)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#updating-and-removing">Updating</a> ·
+  <a href="#security-and-privacy">Security</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+Coding agents often leave installed skills unused unless you name them. AutoSkills is one open-source skill that matches each request to the skills you already have, runs them in order and checks the result. It works with Claude Code, Codex and GitHub Copilot CLI, and has setups for Cursor, Antigravity and Gemini CLI.
+
+**Example.** You ask: *"Is this page ready to go live? Don't change any files."* With accessibility, SEO and deployment skills installed, the agent should run the accessibility and SEO checks, report what blocks the launch, and leave deployment alone.
+
+## Quick start
+
+In Claude Code:
+
+```text
+/plugin marketplace add umutlab/AutoSkills
+/plugin install autoskills@autoskills
+```
+
+Restart Claude Code and give it a task without naming any skills. For another agent, see [Installation](#installation).
+
+## Results
+
+We publish what we measure, including the misses. The samples are small, so read them as a direction, not as rates.
+
+| Question | Model | Before | After |
+| --- | --- | --- | --- |
+| Did the agent use both skills that fit "Is this page ready to go live?" | Sonnet | 0 of 3 runs | 3 of 3 runs |
+| Same question | Haiku | 0 of 3 runs | 4 of 6 runs |
+| Lines of code added for three small Python tasks | Sonnet | 36.0 | 24.5 |
+| Same tasks | Haiku | 38.0 | 30.2 |
+
+Both columns compare versions of AutoSkills. For the first question, "Before" is the 0.9.0 plugin and "After" adds the built-in routing rule. For the code tasks, "Before" is the 0.8.0 skill and "After" adds the least-code rules. Every code result passed its check. Methods, prompts and known misses are in [EVALS.md](EVALS.md).
 
 ## How it works
 
-AutoSkills is one skill, `autoskills`, that runs once per request:
+AutoSkills runs once per request:
 
-1. It turns the request into outcomes, constraints, exclusions and acceptance checks.
-2. It reads the names and descriptions of the skills that are installed and enabled, and picks the ones that cover the work. A simple question may need none.
-3. It opens each chosen skill before the matching work and runs prerequisites first.
-4. It decides whether the task is worth delegating: small work stays solo, large independent work may use two or three workers when the host allows it.
-5. It checks the result against the request and reports what actually ran and what is still open.
+1. **Understand.** It turns the request into outcomes, limits, exclusions and checks.
+2. **Choose.** It reads the skills that are installed and enabled, and picks the ones that cover the work. A simple question may need none.
+3. **Run in order.** It opens each skill before the matching work, prerequisites first.
+4. **Verify.** It checks the result against the request and reports what ran and what is still open.
+
+It also sets two habits for code:
+
+- **Write the least code.** Reuse what the project has, prefer the standard library, add nothing nobody asked for, and keep tests and safety checks.
+- **Finish the project.** When you say the work is done or ask whether it can ship, it looks for security problems, dead code, repetition, unneeded dependencies and slow spots. It ranks the findings and fixes only what you approve.
 
 AutoSkills never installs other skills. It can only choose among the ones your agent already has.
-
-When the work is code, AutoSkills also tells the agent to write the least code that fully solves it: reuse what the project has, prefer the standard library, add nothing nobody asked for, and keep tests and safety checks. In our tests this cut added code by a fifth to a third, with every result still correct ([measurements](EVALS.md#least-code-measurements)).
-
-When you say the project is done or ask whether it is ready to release, AutoSkills scans the whole project once more: security problems, dead code, repeated code, unused or replaceable dependencies and slow spots. It reports them ranked by impact and fixes only what you approve, rerunning the tests after each fix.
 
 ### Modes
 
 | Mode | What it does |
 | --- | --- |
-| Off | AutoSkills does nothing until you turn it back on |
-| Lite | Chooses and runs skills, but works alone and keeps the final check short |
-| Full | Everything above. The default |
-| Ultra | Runs for every request, short questions included, and checks each change independently |
+| Off | Nothing, until you turn it back on |
+| Lite | Chooses and runs skills, works alone and keeps the final check short |
+| **Full** (default) | Everything described above |
+| Ultra | Runs for every request, questions the request before building, and checks each change independently |
 
-In Claude Code, the plugin adds an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt, and your choice is kept for later sessions. The row also lists the skills the agent opened for your latest request. In other agents, and in Claude Code without the plugin, write "AutoSkills lite" (or off, full, ultra) and the agent keeps it for the session.
+In Claude Code, the plugin adds an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt. It remembers your choice and lists the skills opened for your latest request. In other agents, write "AutoSkills lite" (or off, full, ultra) to switch for the session.
+
+### Delegation
+
+| Work | Suggested delegation when permitted |
+| --- | --- |
+| Small fix, short answer, sequential dependency | Stay solo |
+| Tricky change with independent validation | Up to one reviewer |
+| Large independent deliverables | Start with two workers, at most three concurrently |
+
+An explicit no-delegation request wins. Workers do not spawn further agents, and the coordinator verifies the combined result.
 
 ## Installation
 
-Installation differs by host. If you use more than one, install AutoSkills for each one.
+If you use more than one agent, install AutoSkills for each one.
 
-A plugin or extension install adds the skill, and the agent decides when to use it. In our Claude Code tests, the agent never chose AutoSkills on its own after a plugin-only install. For automatic routing, also add the [project rule](#project-rules-and-event-reminders): it is what made the agent use AutoSkills in our [measurements](EVALS.md#070-measurements).
-
-| Host | Install | Tested by us |
-| --- | --- | --- |
-| Claude Code | Plugin marketplace | Yes, 2.1.341 |
-| Codex CLI | Plugin marketplace | Yes, 0.177.4 |
-| GitHub Copilot CLI | Plugin marketplace | Yes |
-| Antigravity | `agy plugin install` | Not yet |
-| Gemini CLI | `gemini extensions install` | Not yet |
-| Cursor | Installer | Files only |
-| Claude web and desktop | ZIP upload | Yes |
+| Host | Install | Routes requests automatically | Tested by us |
+| --- | --- | --- | --- |
+| [Claude Code](#claude-code) | Plugin | Yes, with the plugin alone | Yes, 2.1.341 |
+| [Codex CLI](#codex-cli) | Plugin | Add the [project rule](#project-rules-and-event-reminders) | Yes, 0.177.4 |
+| [GitHub Copilot CLI](#github-copilot-cli) | Plugin | Not measured | Install only |
+| [Cursor](#cursor) | Installer | Project rule included | Files only |
+| [Antigravity](#antigravity) | Plugin | Add the project rule | Not yet |
+| [Gemini CLI](#gemini-cli) | Extension | Loaded in every session | Not yet |
+| [Claude web and desktop](#claude-web-and-desktop) | ZIP upload | Not measured | Yes |
 
 ### Claude Code
 
@@ -151,7 +186,7 @@ For any coding agent with terminal access, including the ones above, open your p
 
 ## Project rules and event reminders
 
-The installer is a single Python 3.9+ file with no dependencies. Besides the skill, it writes a short managed rule into `AGENTS.md` (Codex, Cursor, Antigravity) or `CLAUDE.md` (Claude Code), so every request in that project goes through AutoSkills. Run it from a checkout and always preview first:
+The installer is a single Python 3.9+ file with no dependencies. Besides the skill, it writes a short managed rule into `AGENTS.md` (Codex, Cursor, Antigravity) or `CLAUDE.md` (Claude Code), so the agent is told to route requests in that project through AutoSkills. The Claude Code plugin already sends the same rule, so with the plugin you do not need it. Run it from a checkout and always preview first:
 
 ```sh
 python3 install.py "../my-project" --target claude --preview
@@ -162,14 +197,6 @@ python3 install.py "../my-project" --target claude --verify
 Use `--target codex`, `claude`, `cursor` or `antigravity`, or `all` for both project layouts. If you also installed the plugin, your host may list AutoSkills twice; remove one of the two copies.
 
 Add `--hooks` to all three commands for optional event reminders. Codex and Claude Code receive one on prompt submission, Cursor and Antigravity at session start. The hooks print a fixed reminder, never read or send your prompt and need no Python at run time: macOS and Linux use `printf`, Windows uses the built-in Windows PowerShell. Codex keeps new hooks untrusted until you approve them in `/hooks`. [Setup and removal](INSTALL.md#optional-event-hooks-030)
-
-| Work | Suggested delegation when permitted |
-| --- | --- |
-| Small fix, short answer, sequential dependency | Stay solo |
-| Tricky change with independent validation | Up to one reviewer |
-| Large independent deliverables | Start with two workers, at most three concurrently |
-
-An explicit no-delegation request wins. Workers do not spawn further agents, and the coordinator verifies the combined result.
 
 ## Check that it works
 
@@ -203,20 +230,35 @@ python3 install.py --version
 | --- | --- |
 | `skills/autoskills/SKILL.md` | The routing skill |
 | `skills/autoskills/references/hooks.md` | Exact hook handlers, used only when you ask for reminders |
+| `hooks/`, `types/` | Mode row and routing rule for the Claude Code plugin |
 | `install.py` | Installer for project rules, hooks, status and ZIPs |
 | `.claude-plugin/` | Claude Code plugin and marketplace, also read by Copilot CLI |
 | `.codex-plugin/`, `.agents/plugins/` | Codex plugin and marketplace |
 | `.cursor-plugin/`, `.antigravity-plugin/` | Cursor and Antigravity plugin manifests |
 | `gemini-extension.json`, `GEMINI.md` | Gemini CLI extension |
 | `INSTALL.md` | Step-by-step guide for agents that install AutoSkills |
-| `EVALS.md` | Manual routing checks |
+| `EVALS.md` | Measurements and manual routing checks |
+
+## Security and privacy
+
+- The skill is plain text. It has no server, account or telemetry of its own.
+- The Claude Code plugin stores only your chosen mode, on your machine. It never sends your prompts anywhere.
+- The installer uses only the Python standard library, never opens a network connection and shows every change with `--preview`.
+
+See [SECURITY.md](SECURITY.md) for details and for reporting a vulnerability.
 
 ## Contributing
 
 Run `python3 -B -m unittest -bv` from the repository root. The suite covers installation, hooks, status, packaging and the plugin manifests. With Git and the Codex CLI available, `python3 tests/codex_probe.py` tests skill and hook discovery without granting hook approval.
 
-Report routing misses with the **Routing report** issue form: host version, prompt, available skills and observed actions, with private data removed. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [evaluations](EVALS.md) and [changes](CHANGELOG.md).
+Report routing misses with the **Routing report** issue form: host version, prompt, available skills and observed actions, with private data removed. See [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md) and the [changelog](CHANGELOG.md).
 
-[Codex](https://developers.openai.com/codex/skills/) · [Claude Code](https://code.claude.com/docs/en/skills) · [Cursor](https://cursor.com/docs/context/skills) · [Antigravity](https://antigravity.google/docs/skills/)
+Skill documentation: [Codex](https://developers.openai.com/codex/skills/) · [Claude Code](https://code.claude.com/docs/en/skills) · [Cursor](https://cursor.com/docs/context/skills) · [Antigravity](https://antigravity.google/docs/skills/)
+
+## Acknowledgements
+
+The least-code rules are inspired by [Ponytail](https://github.com/DietrichGebert/ponytail), and the per-host plugin layout by [Superpowers](https://github.com/obra/superpowers).
+
+## License
 
 [MIT](LICENSE) © 2026 umutlab

@@ -2,7 +2,7 @@
 
 Use this guide when the user requests installation, update or removal. Reading this repository for another purpose does not request an installation.
 
-If the host has a plugin manager and the user did not ask for project rules, prefer the native plugin command listed in the README for that host, such as `claude plugin install autoskills@autoskills` after adding the `umutlab/AutoSkills` marketplace. A plugin adds the skill only. Use the installer below when the user wants every request in a project routed through AutoSkills, wants event hooks, or the host has no plugin support.
+If the host has a plugin manager and the user did not ask for project rules, prefer the native plugin command listed in the README for that host, such as `claude plugin install autoskills@autoskills` after adding the `umutlab/AutoSkills` marketplace. In Claude Code the plugin also sends the routing rule. On other hosts a plugin adds the skill only. Use the installer below when the user wants every request in a project routed through AutoSkills on those hosts, wants event hooks, or the host has no plugin support.
 
 1. Record the original workspace root **before** fetching source. Use that existing project as the default target. If the only open workspace is the AutoSkills source itself and the intended destination is unclear, ask for a path. Never silently switch to a personal install.
 2. Clone https://github.com/umutlab/AutoSkills.git into a fresh temporary directory outside the destination. Alternatively, use a GitHub connector to fetch `install.py` and `skills/autoskills/SKILL.md` from the same commit, retaining their relative paths. Inspect the files before running them. Use a trusted Python 3.9+ interpreter. No package installation or elevated access is needed.

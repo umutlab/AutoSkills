@@ -1,5 +1,11 @@
 # Changes
 
+## 0.10.0 · 2026-12-22
+
+- The Claude Code plugin now sends the routing rule itself, so requests are routed without a rule in `CLAUDE.md`. In our tests AutoSkills opened on its own in 6 of 6 task runs on Haiku, against 1 of 6 with 0.9.0, and stayed closed for a one-sentence question. Turn it off with the **Off** mode.
+- "Finish the project" starts with the installed skills before its own list, limits the scan to the page or feature the question is about, and never prints secrets it finds.
+- Rewrite the README around a quick start, results and a host table. Add a security and privacy section, acknowledgements and a code of conduct.
+
 ## 0.9.0 · 2026-12-21
 
 - Add "Write the least code" to the skill: when the work is code, solve it with the least new code, reuse the project and the standard library, and keep tests and safety checks. Bug fixes reproduce first and fix the cause in shared code; reviews also point out code that can go; deliberate shortcuts get a comment naming their limit. When choosing skills for code, prefer one made for the language or kind of change. Measured in [EVALS.md](EVALS.md#least-code-measurements).
