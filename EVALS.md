@@ -96,3 +96,26 @@ Tasks:
 - Neither version used `release-publish`.
 
 The Haiku rows combine two rounds of 9 runs each. The first round used a draft that said only "skip what nobody asked for": 31.3 lines in total, against 29.0 with the final wording, and the same 6 of 9 runs with `python-tdd`. The tasks are small and the samples are few, so treat these numbers as a direction, not as rates.
+
+## Plugin-only routing
+
+Claude Code 2.1.341 with the plugin loaded through `--plugin-dir` and no project rule. The page, skills and prompts A, B and C are the ones from the [0.7.0 measurements](#070-measurements). The new plugin sends the routing rule from `hooks/register.tsx`.
+
+| Plugin | Model | Prompt | AutoSkills opened | Used a11y + SEO |
+| --- | --- | --- | --- | --- |
+| 0.9.0 | Haiku | A, names the areas | 0/3 | 3/3 |
+| 0.9.0 | Haiku | B, one-sentence question | 0/3 | 0/3, none needed |
+| 0.9.0 | Haiku | C, "ready to go live?" | 1/3 | 0/3 |
+| 0.9.0 | Sonnet | C | 0/3 | 0/3 |
+| New rule, 0.9.0 wording of "Finish the project" | Haiku | A | 3/3 | 3/3 |
+| New rule, 0.9.0 wording of "Finish the project" | Haiku | B | 0/3 | 0/3, none needed |
+| New rule, 0.9.0 wording of "Finish the project" | Haiku | C | 3/3 | 0/3 |
+| New rule, final wording | Haiku | A | 3/3 | 2/3 |
+| New rule, final wording | Haiku | B | 0/3 | 0/3, none needed |
+| New rule, final wording | Haiku | C | 6/6 | 4/6 |
+| New rule, final wording | Sonnet | C | 3/3 | 3/3 |
+
+- Sending the rule was enough to open AutoSkills, but not to use the right skills: with the old wording the agent worked through the "Finish the project" list itself. The final wording tells it to open the matching skills first.
+- With the final wording, two of six Haiku runs still skipped both skills for C, and one of three skipped `seo-meta` for A.
+- We changed the wording after seeing prompt C fail and measured it on the same prompt, so other release questions may do worse.
+- No run used the unrelated `visual-layout` or `release-publish` skills.

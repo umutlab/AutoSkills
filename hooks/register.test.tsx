@@ -15,9 +15,9 @@ const engine = (on: On, entries?: Record<string, unknown>) => {
 const note = async ($: $) =>
   (await $.prompt.compose(COMPOSE)).sections.find(s => s.id === 'autoskills:mode')?.text
 
-test('full is the default and adds nothing to the prompt', async ($, on) => {
+test('full is the default and sends the routing rule', async ($, on) => {
   engine(on)
-  expect(await note($)).toBeUndefined()
+  expect(await note($)).toMatch(/^Before working on any request(?!.*mode:)/)
 })
 
 test('each mode is chosen from the band and sent to the model', async ($, on) => {
@@ -33,7 +33,7 @@ test('each mode is chosen from the band and sent to the model', async ($, on) =>
     await ui.press({ key: 'ultra' })
     expect(await note($)).toMatch(/mode: ultra/)
     await ui.press({ key: 'full' })
-    expect(await note($)).toBeUndefined()
+    expect(await note($)).toMatch(/^Before working on any request(?!.*mode:)/)
     await ui.unmount()
   }
 })
@@ -47,7 +47,7 @@ test('a saved mode comes back in a new session', async ($, on) => {
 test('a damaged saved value falls back to full', async ($, on) => {
   engine(on, { mode: 'loud' })
   await $.session.start({ cwd: '/p', surface: 'desktop', isInteractive: true })
-  expect(await note($)).toBeUndefined()
+  expect(await note($)).toMatch(/^Before working on any request(?!.*mode:)/)
 })
 
 test('the row lists the skills opened for the latest request', async ($, on) => {

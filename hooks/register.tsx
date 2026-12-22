@@ -14,12 +14,15 @@ const LABELS: readonly [Mode, string][] = [
   ['ultra', 'Ultra'],
 ]
 
-// Full is the skill as written, so it adds nothing to the prompt.
-const NOTES: Record<Mode, string | null> = {
+// The project rule from install.py, so a plugin install routes requests without one. test_plugins.py keeps them equal.
+const RULE =
+  'Before working on any request to build, change, fix, review or check something, invoke the autoskills skill once and follow it. In Claude Code, call it with the Skill tool. Skip it for a short explanation or a one-line answer. If the skill is unavailable, match the request to the available skills yourself and verify the result. Never recurse into this rule.'
+
+const NOTES: Record<Mode, string> = {
   off: 'AutoSkills is off. Do not invoke the autoskills skill or follow the AutoSkills project rule until the user turns it back on.',
-  lite: 'AutoSkills mode: lite. Pick and run the skills that fit and write the least code, but work alone, never delegate, and keep the final check short.',
-  full: null,
-  ultra: 'AutoSkills mode: ultra. Invoke the autoskills skill for every request, short questions included. Before building, question the request and push back on any part the need does not justify. Before reporting a change, check it independently: with one reviewer when delegation is allowed, otherwise by rerunning the checks yourself.',
+  lite: RULE + ' AutoSkills mode: lite. Pick and run the skills that fit and write the least code, but work alone, never delegate, and keep the final check short.',
+  full: RULE,
+  ultra: 'AutoSkills mode: ultra. Invoke the autoskills skill for every request, short questions included. Before building, question the request and push back on any part the need does not justify. After a large change, offer the "Finish the project" scan. Before reporting a change, check it independently: with one reviewer when delegation is allowed, otherwise by rerunning the checks yourself.',
 }
 
 const isMode = (value: unknown): value is Mode => LABELS.some(([m]) => m === value)
@@ -53,9 +56,7 @@ export const register: Register = on => {
     const result = await next(e)
     const note = NOTES[await read($, mode)]
 
-    return note
-      ? { sections: [...result.sections, { id: 'autoskills:mode', text: note, scope: 'session' }] }
-      : result
+    return { sections: [...result.sections, { id: 'autoskills:mode', text: note, scope: 'session' }] }
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
