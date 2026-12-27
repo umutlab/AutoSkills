@@ -29,5 +29,5 @@ jobs:
       - run: python -B -m unittest -b
       - run: python -B install.py --zip autoskills.zip
       - run: python -B install.py --zip autoskills-flat.zip --flat
-      - name: Attach the ZIPs to the release
-        run: gh release upload "$TAG" autoskills.zip autoskills-flat.zip --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Attach the ZIPs and the skill to the release
+        run: gh release upload "$TAG" autoskills.zip autoskills-flat.zip skills/autoskills/SKILL.md --clobber --repo "$GITHUB_REPOSITORY"
