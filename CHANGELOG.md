@@ -1,5 +1,9 @@
 # Changes
 
+## 0.10.2 · 2026-12-27
+
+- The skill no longer lets the agent skip a matching skill because a review or a small code change looks easy. On "add a function and a small test", Claude Code opened a test skill in 4 of 4 runs, against 0 of 6 before. Measured in [EVALS.md](EVALS.md#small-tasks).
+
 ## 0.10.1 · 2026-12-27
 
 - Document OpenCode, tested with 2.6.7, and state that Codex needs the routing rule besides the plugin. Add the rule to the README for use in every project.

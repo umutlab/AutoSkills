@@ -11,7 +11,7 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = '0.10.1'
+VERSION = '0.10.2'
 SOURCE = Path(__file__).resolve().parent / 'skills/autoskills/SKILL.md'
 START = b'<!-- autoskills:start -->'
 END = b'<!-- autoskills:end -->'

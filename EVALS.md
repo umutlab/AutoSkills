@@ -119,3 +119,18 @@ Claude Code 2.1.341 with the plugin loaded through `--plugin-dir` and no project
 - With the final wording, two of six Haiku runs still skipped both skills for C, and one of three skipped `seo-meta` for A.
 - We changed the wording after seeing prompt C fail and measured it on the same prompt, so other release questions may do worse.
 - No run used the unrelated `visual-layout` or `release-publish` skills.
+
+## Small tasks
+
+Claude Code 2.1.358 with Sonnet, the plugin loaded through `--plugin-dir` in Full mode, about 480 other skills installed and prompts in Turkish. "Before" is 0.10.1. "After" changes one passage in step 3 of the skill: reviews and small code changes count as work, so the closest matching skill is opened even if the task looks easy.
+
+| Prompt | Before | After |
+| --- | --- | --- |
+| Add `median(values)` and a small test: opened a test skill | 0/6 | 4/4 |
+| Is this page ready to go live?: opened a review, accessibility or SEO skill | 3/4 | 2/2 |
+| What does the HTML `alt` attribute do?: opened AutoSkills, not wanted | 0/10 | 0/2 |
+
+- The code was correct in all ten `median` runs, so the gain is in following the test skill, not in the result. Runs with it cost about $0.27 instead of $0.23.
+- On a one-line comment edit the agent opened AutoSkills and no other skill, as intended (one run).
+- OpenCode 2.6.7 already opened matching skills for the page review in 4/4 runs before the change.
+- Ultra mode opens AutoSkills for short questions too. That is its documented behavior.
