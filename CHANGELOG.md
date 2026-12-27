@@ -1,8 +1,9 @@
 # Changes
 
-## Unreleased
+## 0.10.1 · 2026-12-27
 
 - Document OpenCode, tested with 2.6.7, and state that Codex needs the routing rule besides the plugin. Add the rule to the README for use in every project.
+- Attach `SKILL.md` to each release next to the ZIPs.
 
 ## 0.10.0 · 2026-12-22
 
