@@ -59,7 +59,8 @@ if __name__ == "__main__":
         home = Path(temp) / "home"
         home.mkdir()
         # Only the disposable project is trusted in this isolated home. Never approve hooks.
-        (home / "config.toml").write_text(f'[projects.{json.dumps(str(root))}]\ntrust_level = "trusted"\n')
+        # Plugins stay off: their background git fetch outlives Codex and locks the temp folder on Windows.
+        (home / "config.toml").write_text(f'[features]\nplugins = false\n[projects.{json.dumps(str(root))}]\ntrust_level = "trusted"\n')
         subprocess.run(["git", "init", "-q", root], check=True)
         script = Path(__file__).resolve().parents[1] / "install.py"
         cmd = [sys.executable, script, root, "--target", "codex", "--hooks"]
