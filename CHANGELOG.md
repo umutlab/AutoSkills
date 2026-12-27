@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- Document OpenCode, tested with 2.6.7, and state that Codex needs the routing rule besides the plugin. Add the rule to the README for use in every project.
+
 ## 0.10.0 · 2026-12-22
 
 - The Claude Code plugin now sends the routing rule itself, so requests are routed without a rule in `CLAUDE.md`. In our tests AutoSkills opened on its own in 6 of 6 task runs on Haiku, against 1 of 6 with 0.9.0, and stayed closed for a one-sentence question. Turn it off with the **Off** mode.
