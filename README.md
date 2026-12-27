@@ -22,7 +22,7 @@
   <a href="#contributing">Contributing</a>
 </p>
 
-Coding agents often leave installed skills unused unless you name them. AutoSkills is one open-source skill that matches each request to the skills you already have, runs them in order and checks the result. It works with Claude Code, Codex and GitHub Copilot CLI, and has setups for Cursor, Antigravity and Gemini CLI.
+Coding agents often leave installed skills unused unless you name them. AutoSkills is one open-source skill that matches each request to the skills you already have, runs them in order and checks the result. It works with Claude Code, Codex, OpenCode and GitHub Copilot CLI, and has setups for Cursor, Antigravity and Gemini CLI.
 
 **Example.** You ask: *"Is this page ready to go live? Don't change any files."* With accessibility, SEO and deployment skills installed, the agent should run the accessibility and SEO checks, report what blocks the launch, and leave deployment alone.
 
@@ -93,8 +93,9 @@ If you use more than one agent, install AutoSkills for each one.
 
 | Host | Install | Routes requests automatically | Tested by us |
 | --- | --- | --- | --- |
-| [Claude Code](#claude-code) | Plugin | Yes, with the plugin alone | Yes, 2.1.341 |
-| [Codex CLI](#codex-cli) | Plugin | Add the [project rule](#project-rules-and-event-reminders) | Yes, 0.177.4 |
+| [Claude Code](#claude-code) | Plugin | Yes, with the plugin alone | Yes, 2.1.358 |
+| [Codex CLI](#codex-cli) | Plugin and rule | Only with the [rule](#rule-for-every-project) | Yes, 0.180.0 |
+| [OpenCode](#opencode) | Installer | Rule included | Yes, 2.6.7 |
 | [GitHub Copilot CLI](#github-copilot-cli) | Plugin | Not measured | Install only |
 | [Cursor](#cursor) | Installer | Project rule included | Files only |
 | [Antigravity](#antigravity) | Plugin | Add the project rule | Not yet |
@@ -119,7 +120,25 @@ codex plugin marketplace add umutlab/AutoSkills
 codex plugin add autoskills@autoskills
 ```
 
-Start a new Codex session and run `/skills` to look for `autoskills`.
+**Then add the rule.** The plugin alone does not route requests: in our tests Codex never opened AutoSkills on its own without the rule. Paste the [rule](#rule-for-every-project) into `~/.codex/AGENTS.md` for every project, or run the [installer](#project-rules-and-event-reminders) with `--target codex` for one project.
+
+Start a new Codex session and give it a task. To call the skill yourself, start the request with `$autoskills:autoskills`.
+
+If Codex warns `Exceeded skills context budget`, you have more skills than it can list. AutoSkills still opened in our tests with the rule in place, but turning off plugins you do not use makes the right skill easier to find.
+
+### OpenCode
+
+OpenCode reads the same project files as Codex, so use the installer with `--target codex`:
+
+```sh
+git clone https://github.com/umutlab/AutoSkills.git
+cd AutoSkills
+python3 install.py "../my-project" --target codex --preview
+python3 install.py "../my-project" --target codex
+python3 install.py "../my-project" --target codex --verify
+```
+
+On Windows use `py -3` if `python3` is missing. For every project, run `python3 install.py --global --target codex` and paste the [rule](#rule-for-every-project) into `~/.config/opencode/AGENTS.md`. Without that file OpenCode reads `~/.claude/CLAUDE.md` instead, so if you create it, copy over any instructions you want to keep.
 
 ### GitHub Copilot CLI
 
@@ -186,7 +205,7 @@ For any coding agent with terminal access, including the ones above, open your p
 
 ## Project rules and event reminders
 
-The installer is a single Python 3.9+ file with no dependencies. Besides the skill, it writes a short managed rule into `AGENTS.md` (Codex, Cursor, Antigravity) or `CLAUDE.md` (Claude Code), so the agent is told to route requests in that project through AutoSkills. The Claude Code plugin already sends the same rule, so with the plugin you do not need it. Run it from a checkout and always preview first:
+The installer is a single Python 3.9+ file with no dependencies. Besides the skill, it writes a short managed rule into `AGENTS.md` (Codex, OpenCode, Cursor, Antigravity) or `CLAUDE.md` (Claude Code), so the agent is told to route requests in that project through AutoSkills. The Claude Code plugin already sends the same rule, so with the plugin you do not need it. Run it from a checkout and always preview first:
 
 ```sh
 python3 install.py "../my-project" --target claude --preview
@@ -194,7 +213,22 @@ python3 install.py "../my-project" --target claude
 python3 install.py "../my-project" --target claude --verify
 ```
 
-Use `--target codex`, `claude`, `cursor` or `antigravity`, or `all` for both project layouts. If you also installed the plugin, your host may list AutoSkills twice; remove one of the two copies.
+Use `--target codex` (also for OpenCode), `claude`, `cursor` or `antigravity`, or `all` for both project layouts. If you also installed the plugin, your host may list AutoSkills twice; remove one of the two copies.
+
+### Rule for every project
+
+The installer writes the rule for one project. To route requests in every project, paste it into your agent's global instructions: `~/.codex/AGENTS.md` for Codex, `~/.config/opencode/AGENTS.md` for OpenCode.
+
+```markdown
+## AutoSkills
+Before working on any request to build, change, fix, review or check
+something, invoke the autoskills skill once and follow it. In Claude Code,
+call it with the Skill tool. Skip it for a short explanation or a one-line
+answer. If the skill is unavailable, match the request to the available
+skills yourself and verify the result. Never recurse into this rule.
+```
+
+### Event reminders
 
 Add `--hooks` to all three commands for optional event reminders. Codex and Claude Code receive one on prompt submission, Cursor and Antigravity at session start. The hooks print a fixed reminder, never read or send your prompt and need no Python at run time: macOS and Linux use `printf`, Windows uses the built-in Windows PowerShell. Codex keeps new hooks untrusted until you approve them in `/hooks`. [Setup and removal](INSTALL.md#optional-event-hooks-030)
 
