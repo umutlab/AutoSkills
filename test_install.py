@@ -171,9 +171,11 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.rules.read_bytes(),original)
 
     def test_global_requires_target(self):
-        self.cli('--global',ok=False)
-        self.cli('--global','--target','all',ok=False)
-        self.cli('--global','--target','codex','.',ok=False)
+        # A temporary home, so a broken check cannot install into the real one.
+        env = dict(HOME=str(self.root),USERPROFILE=str(self.root))
+        self.cli('--global',ok=False,**env)
+        self.cli('--global','--target','all',ok=False,**env)
+        self.cli('--global','--target','codex','.',ok=False,**env)
 
     def test_global_shared(self):
         for host in ('antigravity','codex','cursor'):

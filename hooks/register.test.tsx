@@ -66,3 +66,16 @@ test('the row lists the skills opened for the latest request', async ($, on) => 
   expect(await fresh.find({ type: 'Text', text: /Skills:/ })).toBeUndefined()
   await fresh.unmount()
 })
+
+test('a skill that did not open is marked as failed', async ($, on) => {
+  engine(on)
+  on('tool.call', (_, e) =>
+    ((e as { skill?: string }).skill === 'missing' ? { result: 'x', isError: true }
+      : (e as { skill?: string }).skill === 'blocked' ? { deny: 'no' } : { result: 'ok' }) as never)
+  for (const skill of ['missing', 'blocked', 'test-runner']) {
+    await $.tool.call({ tool: 'Skill', skill })
+  }
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: 'Skills: missing (failed), blocked (failed), test-runner' })).toBeDefined()
+  await ui.unmount()
+})
