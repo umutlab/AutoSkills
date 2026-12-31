@@ -11,7 +11,7 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = '0.10.2'
+VERSION = '0.11.0'
 SOURCE = Path(__file__).resolve().parent / 'skills/autoskills/SKILL.md'
 START = b'<!-- autoskills:start -->'
 END = b'<!-- autoskills:end -->'
@@ -21,9 +21,10 @@ HOSTS = ('auto','shared','codex','cursor','antigravity','claude','all')
 RULE = b"""## AutoSkills
 Before working on any request to build, change, fix, review or check
 something, invoke the autoskills skill once and follow it. In Claude Code,
-call it with the Skill tool. Skip it for a short explanation or a one-line
-answer. If the skill is unavailable, match the request to the available
-skills yourself and verify the result. Never recurse into this rule."""
+call it with the Skill tool. Skip it for a short explanation, a one-line
+answer or a trivial edit such as a typo. If the skill is unavailable, match
+the request to the available skills yourself and verify the result. Never
+recurse into this rule."""
 
 
 HOOK_FILES = {

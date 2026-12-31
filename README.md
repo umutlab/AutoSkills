@@ -54,14 +54,15 @@ Both columns compare versions of AutoSkills. For the first question, "Before" is
 
 AutoSkills runs once per request:
 
-1. **Understand.** It turns the request into outcomes, limits, exclusions and checks.
-2. **Choose.** It reads the skills that are installed and enabled, and picks the ones that cover the work. A simple question may need none.
-3. **Run in order.** It opens each skill before the matching work, prerequisites first.
-4. **Verify.** It checks the result against the request and reports what ran and what is still open.
+1. **Understand and size.** It turns the request into outcomes, limits and checks, and judges how big the work is.
+2. **Choose.** It reads the skills that are installed and enabled, gives each requirement its best match and leaves out overlapping ones.
+3. **Run in order.** It opens each skill right before the matching work, prerequisites first.
+4. **Verify.** It checks the result against the request and reports what ran, what did not and what is still open.
 
-It also sets two habits for code:
+It also sets three habits:
 
 - **Write the least code.** Reuse what the project has, prefer the standard library, add nothing nobody asked for, and keep tests and safety checks.
+- **Spend fewer tokens.** Do independent reads and checks in one turn, read only the part that is needed, and never save by skipping a test or a safety check.
 - **Finish the project.** When you say the work is done or ask whether it can ship, it looks for security problems, dead code, repetition, unneeded dependencies and slow spots. It ranks the findings and fixes only what you approve.
 
 AutoSkills never installs other skills. It can only choose among the ones your agent already has.
@@ -75,17 +76,20 @@ AutoSkills never installs other skills. It can only choose among the ones your a
 | **Full** (default) | Everything described above |
 | Ultra | Runs for every request, questions the request before building, and checks each change independently |
 
-In Claude Code, the plugin adds an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt. It remembers your choice and lists the skills opened for your latest request. In other agents, write "AutoSkills lite" (or off, full, ultra) to switch for the session.
+In Claude Code, the plugin adds an **AutoSkills · Off · Lite · Full · Ultra** row above the prompt. It remembers your choice, lists the skills opened for your latest request and marks any that failed to open. In other agents, write "AutoSkills lite" (or off, full, ultra) to switch for the session.
 
-### Delegation
+### Task size
 
-| Work | Suggested delegation when permitted |
-| --- | --- |
-| Small fix, short answer, sequential dependency | Stay solo |
-| Tricky change with independent validation | Up to one reviewer |
-| Large independent deliverables | Start with two workers, at most three concurrently |
+The size of the work decides how many skills and helper agents it gets. The numbers are guides, and AutoSkills resizes when the work turns out bigger or simpler than it looked.
 
-An explicit no-delegation request wins. Workers do not spawn further agents, and the coordinator verifies the combined result.
+| Size | Example | Skills | Helpers |
+| --- | --- | --- | --- |
+| Trivial | A plain question or a typo | None | None |
+| Small | One function with its test, one page review | The closest match | None |
+| Medium | A change across several areas, or a security risk | One for each area | At most one, for an independent check |
+| Large | Several deliverables that can be finished separately | Those each phase needs | One per independent part, at most three at once |
+
+AutoSkills starts alone and adds a helper only for an independent part big enough to repay briefing it. Helpers do not start further agents, the main agent verifies the combined result, and asking for no delegation always wins. Claude Code may start helpers only when you ask, so for large work add "you may use subagents".
 
 ## Installation
 
@@ -223,9 +227,10 @@ The installer writes the rule for one project. To route requests in every projec
 ## AutoSkills
 Before working on any request to build, change, fix, review or check
 something, invoke the autoskills skill once and follow it. In Claude Code,
-call it with the Skill tool. Skip it for a short explanation or a one-line
-answer. If the skill is unavailable, match the request to the available
-skills yourself and verify the result. Never recurse into this rule.
+call it with the Skill tool. Skip it for a short explanation, a one-line
+answer or a trivial edit such as a typo. If the skill is unavailable, match
+the request to the available skills yourself and verify the result. Never
+recurse into this rule.
 ```
 
 ### Event reminders

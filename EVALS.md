@@ -134,3 +134,26 @@ Claude Code 2.1.358 with Sonnet, the plugin loaded through `--plugin-dir` in Ful
 - On a one-line comment edit the agent opened AutoSkills and no other skill, as intended (one run).
 - OpenCode 2.6.7 already opened matching skills for the page review in 4/4 runs before the change.
 - Ultra mode opens AutoSkills for short questions too. That is its documented behavior.
+
+## Task size
+
+Same setup as above: Claude Code 2.1.358, Sonnet, Full mode, prompts in Turkish. "Before" is 0.10.2 and "After" is 0.11.0. The wording on delegation was finished after the first four rows were measured. With the final text, two more `median` runs both opened a test skill.
+
+| Prompt | Before | After |
+| --- | --- | --- |
+| Add a one-line CSS comment: opened AutoSkills, not wanted | 3/3 | 0/2 |
+| Add `median(values)` and a small test: opened a test skill | 4/6 | 4/6 |
+| Is this page ready to go live?: opened a matching skill | 3/3 | 3/4 |
+| Fix three small modules and test each: opened a test skill | 2/2 | 2/2 |
+| Report on three packages, 34,000 lines, helpers allowed: helpers started | 3, 3 and 3 | 3 and 3 |
+| Three reports on this small repository, helpers allowed: helpers started | 0 and 0 | 0, 0 and 0 |
+
+Every code result passed its check, and no review changed a file.
+
+- On the `median` task the average run took 12.3 turns instead of 15.2. Runs were not all made at the same time, so compare turns rather than cost.
+- Page reviews cost the same. The three reports on this repository cost slightly more, about $1.20 instead of $1.07, so the token rules do not help long reports.
+- Starting helpers for large and not for small work is not new: 0.10.2 did the same, at about the same cost for the three packages ($4.08 against $4.20). A draft that let the main agent keep one part for itself started two helpers and cost $5.46, because that part filled the main agent's context. That wording was dropped too.
+- Claude Code tells the agent not to start helpers unless the user asks. In two runs of the three reports without permission, the agent said once that the work could be split. We did not run the large task without permission.
+- Codex 0.180.0 with plugins off, so that no other skill fitted, wrote `Skills: none` and why in 3/3 runs. OpenCode 2.6.7 opened a matching skill in 3/3 runs, and in one of them a brainstorming skill that a small function did not need. On the CSS comment OpenCode opened nothing, while Codex still read AutoSkills under the older rule in its home folder.
+- A first draft that asked the agent to justify each skill made it skip matching ones: 1/4 on `median` and 0/2 on the three modules. That wording was dropped.
+- The 4/4 reported for 0.10.2 under [Small tasks](#small-tasks) was a small sample. The same version gave 4/6 here.

@@ -1,5 +1,15 @@
 # Changes
 
+## 0.11.0 · 2026-12-31
+
+- Size each task as trivial, small, medium or large, and let the size decide how many skills and helper agents it gets. Trivial work uses no skill at all.
+- Leave out skills that overlap, belong to another stack or are already open, but never the only match for a requirement. If nothing matches a real task, the agent says so.
+- Start helpers only for independent parts big enough to repay them. When the host starts agents only on request, the agent says that large work can be split.
+- Add rules for spending fewer tokens.
+- Run the `--global` argument test in a temporary home folder, so that a broken check cannot install into the real one.
+- In Claude Code, the row lists a skill only after it opened and marks one that did not as failed.
+- Measured in [EVALS.md](EVALS.md#task-size), including where it did not help.
+
 ## 0.10.2 · 2026-12-27
 
 - The skill no longer lets the agent skip a matching skill because a review or a small code change looks easy. On "add a function and a small test", Claude Code opened a test skill in 4 of 4 runs, against 0 of 6 before. Measured in [EVALS.md](EVALS.md#small-tasks).
